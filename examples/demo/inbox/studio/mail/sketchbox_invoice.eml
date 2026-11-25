@@ -1,0 +1,31 @@
+From: "Sketchbox Billing" <billing@sketchbox.example>
+To: owner@example.com
+Subject: =?UTF-8?B?SW52b2ljZSBJTlYtMDA0MiBmcm9tIFNrZXRjaGJveCBMTEM=?=
+Date: Mon, 19 Oct 2026 01:00:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b0undary42"
+
+--b0undary42
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: base64
+
+PHA+WW91ciBpbnZvaWNlIGlzIGF0dGFjaGVkLjwvcD4=
+--b0undary42
+Content-Type: application/pdf; name="Sketchbox_INV-0042.pdf"
+Content-Disposition: attachment; filename="Sketchbox_INV-0042.pdf"
+Content-Transfer-Encoding: base64
+
+JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2Jq
+CjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2Jq
+CjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIg
+NzkyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA0IDAgUiA+PiA+PiAvQ29udGVudHMgNSAw
+IFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNl
+Rm9udCAvSGVsdmV0aWNhID4+CmVuZG9iago1IDAgb2JqCjw8IC9MZW5ndGggMTcxID4+CnN0cmVh
+bQpCVCAvRjEgMTQgVGYgNzIgNzYwIFRkIDE4IFRMCihTa2V0Y2hib3ggTExDKSAnCihJbnZvaWNl
+IG51bWJlciBJTlYtMDA0MikgJwooRGF0ZSBvZiBpc3N1ZSBPY3RvYmVyIDE5LCAyMDI2KSAnCihT
+a2V0Y2hib3ggU3RhcnRlciBwbGFuICAkOS45OSkgJwooQW1vdW50IGR1ZSAkOS45OSBVU0QpICcK
+RVQKZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAw
+MDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTE1IDAwMDAwIG4gCjAwMDAw
+MDAyNDEgMDAwMDAgbiAKMDAwMDAwMDMxMSAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDYgL1Jv
+b3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjUzMwolJUVPRgo=
+--b0undary42--

@@ -1,0 +1,48 @@
+{
+  "$about": "Invented sample: two businesses. Every name and number is made up.",
+  "entities": [
+    {
+      "id": "studio",
+      "name": "샘플스튜디오",
+      "type": "개인일반",
+      "fiscalYearEnd": 12,
+      "cards": [
+        "5678"
+      ],
+      "accounts": [
+        "1122"
+      ],
+      "default": true
+    },
+    {
+      "id": "lab",
+      "name": "샘플랩 주식회사",
+      "type": "법인",
+      "fiscalYearEnd": 12,
+      "cards": [
+        "9012"
+      ],
+      "accounts": [
+        "3344"
+      ]
+    }
+  ],
+  "ownNames": [
+    "샘플스튜디오",
+    "샘플랩",
+    "홍길동"
+  ],
+  "matchDays": 3,
+  "fx": {
+    "USD": 1400
+  },
+  "rules": [
+    {
+      "account": "소모품비 또는 비품(자산) 확인",
+      "words": [
+        "샘플마켓"
+      ]
+    }
+  ],
+  "holidays": []
+}

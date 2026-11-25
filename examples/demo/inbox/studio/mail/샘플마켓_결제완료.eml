@@ -1,0 +1,16 @@
+From: "샘플마켓" <order@samplemarket.example>
+To: owner@example.com
+Subject: =?UTF-8?B?W+yDmO2UjOuniOy8k10g6rKw7KCc6rCAIOyZhOujjOuQmOyXiOyKteuLiOuLpA==?=
+Date: Sun, 11 Oct 2026 05:40:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b0undary42"
+
+--b0undary42
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: base64
+
+PGh0bWw+PGJvZHk+PHA+7KO866y47ZW0IOyjvOyFlOyEnCDqsJDsgqztlanri4jri6QuPC9wPjxw
+PuyjvOusuOuyiO2YuCBTTTIwMjYxMDExMDAxPC9wPjxwPuqysOygnOydvOyLnCAyMDI2LTEwLTEx
+IDE0OjM5PC9wPjxwPuyDge2SiDog7IKs66y07JqpIOuqqOuLiO2EsOyVlCAx6rCcPC9wPjxwPuy0
+nSDqsrDsoJzquIjslaEgNDUsOTAw7JuQPC9wPjwvYm9keT48L2h0bWw+
+--b0undary42--

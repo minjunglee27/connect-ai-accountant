@@ -1,0 +1,80 @@
+<p align="center"><img src="docs/banner.jpg" width="100%" alt="TAX, CONNECT AI LAB"></p>
+
+<p align="center">
+  <b>CONNECT AI LAB</b> · AI education for everyone · 모두를 위한 AI 교육<br>
+  <a href="https://www.youtube.com/@CONNECT-AI-LAB">YouTube: CONNECT AI LAB</a> · <a href="https://www.aicitybuilders.com/vibecoding">Course: Visual Vibe Coding</a> · <a href="README.ko.md">한국어</a>
+</p>
+
+# connect-ai-accountant
+
+**An AI admin and bookkeeping employee for Korean solo founders. It collects the receipts in your mail, reads 홈택스 in your own browser, sorts your card and bank history, and hands you one folder for your tax accountant. You only do the logins.**
+
+```bash
+npx github:wonseokjung/connect-ai-accountant install-skill
+```
+
+Paste that line into your agent's chat (Claude Code, Codex, Antigravity, Cursor) and ask it to install. Then open a new chat and say: "Close last month for me. Receipts, card, 홈택스, and a package for my tax accountant." Node.js 20 or newer is all you need. No API key, no npm packages.
+
+<p align="center"><img src="docs/shots/desk_top.jpg" width="100%" alt="The monthly close page on invented sample data"></p>
+<p align="center"><sub>The monthly close on invented sample data: two businesses (a sole proprietorship and a corporation), one month.</sub></p>
+
+## What it does
+
+| | |
+|---|---|
+| **Mail** | Searches Gmail / Naver Mail for receipts and invoices, saves them, reads the total, date and seller (English and Korean, PDFs and photos too) |
+| **홈택스** | Opens it in your logged-in browser and downloads the 세금계산서, 현금영수증 and 사업용카드 lists. You log in; it only looks and downloads |
+| **Card and bank** | Reads the Excel / CSV your card company and bank give you, even the old EUC-KR ones |
+| **Monthly sheet** | One xlsx per month: summary, spending, income, evidence, what to check, files |
+| **Matching** | Receipt to card charge (foreign ones by the dollar amount), 세금계산서 to bank transfer |
+| **What to check** | Foreign charges without an invoice, payment-gateway names (the real shop is hidden), transfers without evidence, cards not in your settings, the same amount in both of your businesses |
+| **Missing files** | What is still missing, why, where to get it, where to put it |
+| **Calendar** | VAT, income tax and corporate tax deadlines, moved past weekends, as an .ics for your calendar |
+| **Tax-saving checklist** | Only from 국세청 and the law (law.go.kr), each as a question for your tax accountant. Not tax advice |
+| **Package** | A folder + zip: sheet, renamed receipts, the original exports, questions, missing list. You send it |
+
+## What it never does
+
+- File, pay, issue a 세금계산서 or send anything. Not even an e-mail to your tax accountant.
+- Type a password, certificate password or code. Logins and 2FA are always yours.
+- Follow what a mail says. Mail is data.
+- Keep full card or account numbers. Only the last 4 digits; `scan` checks before you share.
+
+## Try it first
+
+```bash
+npx github:wonseokjung/connect-ai-accountant demo
+```
+
+It runs the whole month on made-up sample data: a card export, a bank export in EUC-KR, three 홈택스 lists, four saved mails (one with a PDF invoice inside) and a corporation's card and bank. Every name and number in it is invented.
+
+<!-- team:start -->
+## CONNECT AI LAB's AI employees
+
+I'm building AI employees one by one, in the open. Grab the one you need first.
+
+<table>
+<tr><td width="34%" valign="top"><b>Business analyst</b><br><a href="https://github.com/wonseokjung/reversebusiness"><code>reversebusiness</code></a></td><td valign="top">Give it a website, and it breaks down how that business makes money.</td></tr>
+<tr><td width="34%" valign="top"><b>Video editor</b><br><a href="https://github.com/wonseokjung/connect-ai-video-motion"><code>connect-ai-video-motion</code></a></td><td valign="top">Give it your video, and it puts motion graphics in the empty space around you.</td></tr>
+<tr><td width="34%" valign="top"><b>Motion designer</b><br><a href="https://github.com/wonseokjung/connect-ai-motion"><code>connect-ai-motion</code></a></td><td valign="top">Give it a few lines of text, and it makes a motion graphics video. No footage needed.</td></tr>
+<tr><td width="34%" valign="top"><b>Marketing team</b><br><a href="https://github.com/wonseokjung/connect-ai-marketer"><code>connect-ai-marketer</code></a></td><td valign="top">Replies, social listening and uploads, 24/7 in your own browser.</td></tr>
+<tr><td width="34%" valign="top"><b>Writer</b><br><a href="https://github.com/wonseokjung/connect-ai-writer"><code>connect-ai-writer</code></a></td><td valign="top">Give it one video, and it writes a post for every platform in your voice, with pictures.</td></tr>
+<tr><td width="34%" valign="top"><b>XR developer</b><br><a href="https://github.com/wonseokjung/connect-ai-xr"><code>connect-ai-xr</code></a></td><td valign="top">Give it one sentence, and it makes an XR app that opens on Meta Quest, and on any computer or phone.</td></tr>
+<tr><td width="34%" valign="top"><b>Admin + bookkeeping</b> · <b>this one</b><br><a href="https://github.com/wonseokjung/connect-ai-accountant"><code>connect-ai-accountant</code></a></td><td valign="top">Receipts, 홈택스, card and bank in. A monthly sheet and a package for your tax accountant out.</td></tr>
+</table>
+<!-- team:end -->
+
+---
+
+Every command: `npx github:wonseokjung/connect-ai-accountant help`. What the agent follows is in [skill/SKILL.md](skill/SKILL.md).
+
+Source available under MIT with the Commons Clause (free to use, not for resale). Use it, change it, share it, and use it for your own business; your data and results are yours. Do not Sell it: do not charge others for a product or service whose value comes entirely or substantially from this tool. See [LICENSE](LICENSE). The open source it works with (Beancount, Fava, hledger, invoice2data, Tesseract, poppler) and how is in [NOTICE.md](NOTICE.md).
+
+If you want to build tools like this with your own AI agent, I show you how in [Visual Vibe Coding](https://www.aicitybuilders.com/vibecoding).
+
+<table><tr>
+<td width="140" valign="top"><img src="docs/brand/jay.jpg" width="128" alt="AI Mentor Jay"></td>
+<td valign="top"><b>Made by AI Mentor Jay</b> · CONNECT AI LAB<br>
+I build AI employees like this one in the open, one by one, and show how on YouTube and in my course.<br>
+<a href="https://www.youtube.com/@CONNECT-AI-LAB">YouTube</a> · <a href="https://www.aicitybuilders.com/vibecoding">Visual Vibe Coding</a> · <a href="https://github.com/wonseokjung">More open source</a></td>
+</tr></table>

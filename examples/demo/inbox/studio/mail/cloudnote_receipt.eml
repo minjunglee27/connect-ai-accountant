@@ -1,0 +1,18 @@
+From: "Cloudnote Receipts" <receipts@cloudnote.example>
+To: owner@example.com
+Subject: =?UTF-8?B?WW91ciBDbG91ZG5vdGUgcmVjZWlwdCAjQ04tMjAyNi0xMDAy?=
+Date: Fri, 02 Oct 2026 03:12:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b0undary42"
+
+--b0undary42
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: base64
+
+PGh0bWw+PGJvZHk+PGgxPlJlY2VpcHQgZnJvbSBDbG91ZG5vdGUsIEluYy48L2gxPjxwPlJlY2Vp
+cHQgbnVtYmVyIENOLTIwMjYtMTAwMjwvcD48dGFibGU+PHRyPjx0ZD5EYXRlIHBhaWQ8L3RkPjx0
+ZD5PY3RvYmVyIDIsIDIwMjY8L3RkPjwvdHI+PHRyPjx0ZD5DbG91ZG5vdGUgUHJvIChtb250aGx5
+KTwvdGQ+PHRkPiQyMC4wMDwvdGQ+PC90cj48dHI+PHRkPkFtb3VudCBwYWlkPC90ZD48dGQ+JDIw
+LjAwPC90ZD48L3RyPjwvdGFibGU+PHA+UXVlc3Rpb25zPyBWaXNpdCBjbG91ZG5vdGUuZXhhbXBs
+ZS9oZWxwPC9wPjwvYm9keT48L2h0bWw+
+--b0undary42--

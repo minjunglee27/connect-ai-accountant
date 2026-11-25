@@ -1,0 +1,14 @@
+From: "샘플 뉴스" <news@samplenews.example>
+To: owner@example.com
+Subject: =?UTF-8?B?7J2067KIIOyjvCDshozsi50=?=
+Date: Mon, 12 Oct 2026 00:00:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b0undary42"
+
+--b0undary42
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: base64
+
+PHA+7J2067KIIOyjvCDshozsi53snYQg7KCE7ZW0IOuTnOugpOyalC4g7ZWg7J24IOy/oO2PsOyd
+gCDri6TsnYwg7KO87JeQITwvcD4=
+--b0undary42--
