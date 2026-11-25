@@ -61,6 +61,7 @@ I'm building AI employees one by one, in the open. Grab the one you need first.
 <tr><td width="34%" valign="top"><b>Writer</b><br><a href="https://github.com/wonseokjung/connect-ai-writer"><code>connect-ai-writer</code></a></td><td valign="top">Give it one video, and it writes a post for every platform in your voice, with pictures.</td></tr>
 <tr><td width="34%" valign="top"><b>XR developer</b><br><a href="https://github.com/wonseokjung/connect-ai-xr"><code>connect-ai-xr</code></a></td><td valign="top">Give it one sentence, and it makes an XR app that opens on Meta Quest, and on any computer or phone.</td></tr>
 <tr><td width="34%" valign="top"><b>Admin + bookkeeping</b> · <b>this one</b><br><a href="https://github.com/wonseokjung/connect-ai-accountant"><code>connect-ai-accountant</code></a></td><td valign="top">Receipts, 홈택스, card and bank in. A monthly sheet and a package for your tax accountant out.</td></tr>
+<tr><td width="34%" valign="top"><b>Developer</b><br><a href="https://github.com/wonseokjung/connect-ai-developer"><code>connect-ai-developer</code></a></td><td valign="top">One sentence in, a service with sign-up, a database and test payments out. Push and deploy only when you say yes.</td></tr>
 </table>
 <!-- team:end -->
 
