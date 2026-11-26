@@ -7,7 +7,9 @@
 
 # connect-ai-accountant
 
-**AI 총무·세무 직원이에요. 메일에 쌓인 영수증 모으고, 홈택스 자료 받아 오고, 카드랑 통장 내역 정리해서 세무사님께 드릴 폴더까지 만들어 줘요. 여러분들은 로그인하고 확인만 하시면 돼요.**
+**AI 세무회계 직원이에요. 메일에 쌓인 영수증 모으고, 홈택스 자료 받아 오고, 카드랑 통장 내역 정리해서 세무사님께 드릴 폴더까지 만들어 줘요. 여러분들은 로그인하고 확인만 하시면 돼요.**
+
+정리하고 준비하는 것까지만 해요. 경비 인정, 공제 같은 세무 판단은 세무사님이 하시는 거고, 신고랑 전송은 직접 하시는 거예요.
 
 ```bash
 npx github:wonseokjung/connect-ai-accountant install-skill
@@ -16,7 +18,7 @@ npx github:wonseokjung/connect-ai-accountant install-skill
 Claude Code, Codex, Antigravity, Cursor 채팅창에 이 한 줄 붙여 넣고 설치해 달라고 하세요. 그다음에 새 채팅에서 이렇게 말해 보시면 돼요. "지난달 마감해 줘. 영수증 모으고 홈택스 자료 받고 세무사님께 드릴 자료까지." 키트는 Node.js 20 이상만 있으면 돌아가요. API 키도 필요 없어요.
 
 <p align="center"><img src="docs/shots/desk_top.jpg" width="100%" alt="예시 데이터로 만든 월 마감 화면"></p>
-<p align="center"><sub>지어낸 예시 데이터로 돌린 월 마감 화면이에요. 개인사업자 하나, 법인 하나, 한 달치.</sub></p>
+<p align="center"><sub>지어낸 예시 데이터로 돌린 월 마감 페이지예요. 개인사업자 하나, 법인 하나, 한 달치. 맨 위 세 칸이 확인할 것, 빠진 자료, 세무사님께 보낼 것이에요.</sub></p>
 
 ## 이런 걸 해요
 
@@ -25,6 +27,7 @@ Claude Code, Codex, Antigravity, Cursor 채팅창에 이 한 줄 붙여 넣고 �
 | **메일** | 지메일, 네이버 메일에서 영수증이랑 인보이스를 찾아서 저장하고, 금액, 날짜, 판매처를 읽어요. PDF도, 영수증 사진도요 |
 | **홈택스** | 내 브라우저에서 열어서 세금계산서, 현금영수증, 사업용카드 목록을 엑셀로 받아 와요. 로그인은 여러분들이 하고, 이 친구는 보고 받기만 해요 |
 | **카드, 통장** | 카드사랑 은행에서 받은 엑셀, CSV를 그대로 읽어요. 옛날 EUC-KR 파일도요 |
+| **월 마감 페이지** | 한 장으로 봐요. 사업체마다 나간 돈, 들어온 돈, 그리고 확인할 것, 빠진 자료, 세무사님께 보낼 것 |
 | **월 비용표** | 한 달에 엑셀 하나. 요약, 지출, 수입, 증빙, 확인할 것, 파일 |
 | **짝 맞추기** | 영수증이랑 카드 결제를 맞추고(해외 결제는 달러 금액으로), 세금계산서랑 계좌이체도 맞춰요 |
 | **확인할 것** | 인보이스 없는 해외 결제, 결제대행사 이름만 있는 결제, 증빙 없는 이체, 설정에 없는 카드, 두 사업체에 똑같이 찍힌 금액 |
@@ -40,13 +43,27 @@ Claude Code, Codex, Antigravity, Cursor 채팅창에 이 한 줄 붙여 넣고 �
 - 메일에 적힌 말 따라 하기. 메일은 그냥 자료예요.
 - 카드번호, 계좌번호 전체 저장. 끝 4자리만 남기고, 공유하기 전에 `scan` 으로 한 번 더 봐요.
 
+## 로그인은 이렇게 넘겨드려요
+
+홈택스, 메일, 카드사, 은행 다 똑같아요. `handoff hometax` 하면 이 순서가 그대로 나와요.
+
+1. 에이전트가 내 브라우저에서 로그인 화면까지만 열어요.
+2. 거기서 멈추고 "로그인은 직접 해 주세요. 다 되면 '됐어요' 라고 말해 주세요" 라고 해요.
+3. 로그인은 여러분들이 직접 해요. 인증서, 간편인증, 2단계 인증까지요.
+4. "됐어요" 하시면 그때부터 이어서 해요. 조회하고 내려받기만요.
+5. 신고, 납부, 발급, 동의 같은 단추는 안 눌러요. 그런 화면이 나오면 다시 멈춰요.
+
+영상 찍는 중이면 3번 동안은 녹화를 잠깐 멈추세요. 로그인한 뒤 화면에는 이름이랑 사업자번호가 보이거든요.
+
 ## 먼저 한번 해 보세요
 
 ```bash
 npx github:wonseokjung/connect-ai-accountant demo
 ```
 
-예시 데이터로 한 달 마감을 처음부터 끝까지 돌려 봐요. 카드 내역, EUC-KR 통장 내역, 홈택스 목록 세 개, 저장한 메일 네 개(그중 하나는 PDF 인보이스가 들어 있어요), 법인 카드랑 통장까지요. 이름이랑 숫자는 전부 지어낸 거예요.
+예시 데이터로 한 달 마감을 처음부터 끝까지 돌려 봐요. 1인 디자인 스튜디오(개인사업자) 하나, 소프트웨어 구독 서비스(법인) 하나예요. 카드 내역, EUC-KR 통장 내역, 홈택스 목록 여섯 개, 저장한 메일 일곱 개가 들어 있어요. 메일 중 하나는 PDF 인보이스가 붙어 있고, 하나는 카드 번호를 다시 넣으라는 수상한 메일이에요. 그건 따라 하지 않고 자료로만 읽고 빼요. 이름이랑 숫자는 전부 지어낸 거예요.
+
+`selfcheck` 하면 이 데모를 임시 폴더에서 한 번 더 돌려서 숫자가 맞는지, 개인정보랑 내 컴퓨터 경로가 새지 않는지 스스로 확인해요.
 
 <!-- team:start -->
 ## CONNECT AI LAB의 AI 직원들
@@ -54,14 +71,14 @@ npx github:wonseokjung/connect-ai-accountant demo
 AI 직원을 하나씩 오픈소스로 만들고 있어요. 필요한 직원부터 데려가 쓰세요.
 
 <table>
-<tr><td width="34%" valign="top"><b>사업 해부 직원</b><br><a href="https://github.com/wonseokjung/reversebusiness"><code>reversebusiness</code></a></td><td valign="top">사업 웹사이트 주소 하나 주면 그 사업이 어떻게 돈 버는지 읽어 줘요.</td></tr>
-<tr><td width="34%" valign="top"><b>영상 편집 직원</b><br><a href="https://github.com/wonseokjung/connect-ai-video-motion"><code>connect-ai-video-motion</code></a></td><td valign="top">내 영상을 주면 몸을 피해서 빈자리에 모션그래픽을 넣어 줘요.</td></tr>
-<tr><td width="34%" valign="top"><b>모션그래픽 직원</b><br><a href="https://github.com/wonseokjung/connect-ai-motion"><code>connect-ai-motion</code></a></td><td valign="top">글 몇 줄 주면 모션그래픽 영상을 만들어 줘요. 찍은 영상은 없어도 돼요.</td></tr>
-<tr><td width="34%" valign="top"><b>마케팅팀</b><br><a href="https://github.com/wonseokjung/connect-ai-marketer"><code>connect-ai-marketer</code></a></td><td valign="top">내 브라우저에서 24시간 댓글, 리스닝, 업로드를 맡아요.</td></tr>
-<tr><td width="34%" valign="top"><b>글쓰기 직원</b><br><a href="https://github.com/wonseokjung/connect-ai-writer"><code>connect-ai-writer</code></a></td><td valign="top">영상 하나 주면 플랫폼마다 내 말투로 글을 쓰고 사진까지 같이 만들어 줘요.</td></tr>
-<tr><td width="34%" valign="top"><b>XR 직원</b><br><a href="https://github.com/wonseokjung/connect-ai-xr"><code>connect-ai-xr</code></a></td><td valign="top">한 문장 주면 메타 퀘스트에서 열리는 XR 앱을 만들어 줘요. 컴퓨터랑 폰에서도 열려요.</td></tr>
-<tr><td width="34%" valign="top"><b>총무·세무 직원</b> · <b>지금 보는 직원</b><br><a href="https://github.com/wonseokjung/connect-ai-accountant"><code>connect-ai-accountant</code></a></td><td valign="top">영수증, 홈택스, 카드, 통장 넣으면 월 비용표랑 세무사님께 드릴 폴더가 나와요.</td></tr>
-<tr><td width="34%" valign="top"><b>개발 직원</b><br><a href="https://github.com/wonseokjung/connect-ai-developer"><code>connect-ai-developer</code></a></td><td valign="top">한 문장 주면 가입, DB, 테스트 결제까지 붙은 서비스를 만들어요. 올리고 배포하는 건 여러분들이 좋다고 할 때만요.</td></tr>
+<tr><td width="34%" valign="top"><b>AI 사업 해부 직원</b><br><a href="https://github.com/wonseokjung/reversebusiness"><code>reversebusiness</code></a></td><td valign="top">사업 웹사이트 주소 하나 주면 그 사업이 어떻게 돈 버는지 읽어 줘요.</td></tr>
+<tr><td width="34%" valign="top"><b>AI 영상 편집 직원</b><br><a href="https://github.com/wonseokjung/connect-ai-video-motion"><code>connect-ai-video-motion</code></a></td><td valign="top">내 영상을 주면 몸을 피해서 빈자리에 모션그래픽을 넣어 줘요.</td></tr>
+<tr><td width="34%" valign="top"><b>AI 모션그래픽 직원</b><br><a href="https://github.com/wonseokjung/connect-ai-motion"><code>connect-ai-motion</code></a></td><td valign="top">글 몇 줄 주면 모션그래픽 영상을 만들어 줘요. 찍은 영상은 없어도 돼요.</td></tr>
+<tr><td width="34%" valign="top"><b>AI 마케팅팀</b><br><a href="https://github.com/wonseokjung/connect-ai-marketer"><code>connect-ai-marketer</code></a></td><td valign="top">내 브라우저에서 24시간 댓글, 리스닝, 업로드를 맡아요.</td></tr>
+<tr><td width="34%" valign="top"><b>AI 글쓰기 직원</b><br><a href="https://github.com/wonseokjung/connect-ai-writer"><code>connect-ai-writer</code></a></td><td valign="top">영상 하나 주면 플랫폼마다 내 말투로 글을 쓰고 사진까지 같이 만들어 줘요.</td></tr>
+<tr><td width="34%" valign="top"><b>AI XR 직원</b><br><a href="https://github.com/wonseokjung/connect-ai-xr"><code>connect-ai-xr</code></a></td><td valign="top">한 문장 주면 메타 퀘스트에서 열리는 XR 앱을 만들어 줘요. 컴퓨터랑 폰에서도 열려요.</td></tr>
+<tr><td width="34%" valign="top"><b>AI 세무회계 직원</b> · <b>지금 보는 직원</b><br><a href="https://github.com/wonseokjung/connect-ai-accountant"><code>connect-ai-accountant</code></a></td><td valign="top">영수증, 홈택스, 카드, 통장 넣으면 월 비용표랑 세무사님께 드릴 폴더가 나와요.</td></tr>
+<tr><td width="34%" valign="top"><b>AI 개발 직원</b><br><a href="https://github.com/wonseokjung/connect-ai-developer"><code>connect-ai-developer</code></a></td><td valign="top">한 문장 주면 가입, DB, 테스트 결제까지 붙은 서비스를 만들어요. 올리고 배포하는 건 여러분들이 좋다고 할 때만요.</td></tr>
 </table>
 <!-- team:end -->
 

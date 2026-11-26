@@ -1,0 +1,16 @@
+From: "샘플애즈" <billing@sampleads.example>
+To: owner@example.com
+Subject: =?UTF-8?B?W+yDmO2UjOyVoOymiF0gMTDsm5Qg6rSR6rOg67mEIOqysOygnCDsmIHsiJjspp0=?=
+Date: Tue, 20 Oct 2026 06:00:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b0undary42"
+
+--b0undary42
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: base64
+
+PGh0bWw+PGJvZHk+PHA+7IOY7ZSM7JWg7KaIIOq0keqzoOu5hCDqsrDsoJwg7JiB7IiY7KadPC9w
+PjxwPuqysOygnOydvCAyMDI264WEIDEw7JuUIDIw7J28PC9wPjxwPuq0keqzoCDqs4TsoJUg6rKw
+7KCcPC9wPjxwPuy0nSDqsrDsoJzquIjslaEgMjAwLDAwMOybkDwvcD48L2JvZHk+PC9odG1sPg==
+
+--b0undary42--

@@ -1,0 +1,16 @@
+From: "Pagenote Labs" <receipts@pagenote.example>
+To: owner@example.com
+Subject: =?UTF-8?B?WW91ciByZWNlaXB0IGZyb20gUGFnZW5vdGUgTGFicyAjUE4tNzc4MQ==?=
+Date: Wed, 14 Oct 2026 02:00:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b0undary42"
+
+--b0undary42
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: base64
+
+PGh0bWw+PGJvZHk+PGgyPlJlY2VpcHQgZnJvbSBQYWdlbm90ZSBMYWJzLCBJbmMuPC9oMj48cD5S
+ZWNlaXB0IG51bWJlciBQTi03NzgxPC9wPjxwPkRhdGUgcGFpZCBPY3RvYmVyIDE0LCAyMDI2PC9w
+PjxwPlBsdXMgcGxhbiAobW9udGhseSkgJDEwLjAwPC9wPjxwPkFtb3VudCBwYWlkICQxMC4wMDwv
+cD48L2JvZHk+PC9odG1sPg==
+--b0undary42--

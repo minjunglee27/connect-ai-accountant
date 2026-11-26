@@ -17,6 +17,8 @@
 ```
 
 - `type`: 개인일반 (일반과세자), 개인간이 (간이과세자), 법인.
+- `about`: one line about the business, shown under its name on the page (optional).
+- `sample`: true only for invented data; the page then says 가상 예시 데이터.
 - `sincere`: true if the business is a 성실신고확인 대상 (the calendar moves 종합소득세 to 6/30 and 법인세 one month later).
 - `cards`, `accounts`: the **last 4 digits** only. Longer numbers are refused.
 - `ownNames`: bank transfers to or from these names are marked INTERNAL (not an expense).
@@ -33,7 +35,7 @@
 | `out/<period>/지출_<period>.csv` | the 지출 sheet as CSV |
 | `out/<period>/빠진자료_<period>.md` | missing files, why, where to get them, where to put them |
 | `out/<period>/절세점검_<period>.md` | the checklist with sources |
-| `out/<period>/index.html` | the desk page (one look) |
+| `out/<period>/index.html` | the one-page report: per business totals, 확인할 것, 빠진 자료, 세무사님께 보낼 것, questions, dates. Every count is the number of rows it shows |
 | `out/세무사_전달_<name>_<period>/` + `.zip` | 00_읽어주세요.md, 01_비용표.xlsx, 02_증빙/ (renamed date_seller_amount), 03_원본자료/, 03_확인필요.csv, 04_빠진자료.md |
 | `ledger/records.json` | every imported row (masked card / account numbers) |
 

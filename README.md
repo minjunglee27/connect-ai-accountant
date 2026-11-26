@@ -7,7 +7,9 @@
 
 # connect-ai-accountant
 
-**An AI admin and bookkeeping employee for Korean solo founders. It collects the receipts in your mail, reads 홈택스 in your own browser, sorts your card and bank history, and hands you one folder for your tax accountant. You only do the logins.**
+**AI 세무회계 직원: an AI bookkeeping employee for Korean solo founders. It collects the receipts in your mail, reads 홈택스 in your own browser, sorts your card and bank history, and hands you one folder for your tax accountant. You only do the logins.**
+
+It organizes and prepares. Your tax accountant (세무사) makes every tax call, and you do the filing and the sending.
 
 ```bash
 npx github:wonseokjung/connect-ai-accountant install-skill
@@ -16,7 +18,7 @@ npx github:wonseokjung/connect-ai-accountant install-skill
 Paste that line into your agent's chat (Claude Code, Codex, Antigravity, Cursor) and ask it to install. Then open a new chat and say: "Close last month for me. Receipts, card, 홈택스, and a package for my tax accountant." Node.js 20 or newer is all you need. No API key, no npm packages.
 
 <p align="center"><img src="docs/shots/desk_top.jpg" width="100%" alt="The monthly close page on invented sample data"></p>
-<p align="center"><sub>The monthly close on invented sample data: two businesses (a sole proprietorship and a corporation), one month.</sub></p>
+<p align="center"><sub>The one-page monthly close on invented sample data: a sole proprietorship and a corporation, one month. The three tiles on top: what to check, what is missing, what goes to your tax accountant.</sub></p>
 
 ## What it does
 
@@ -25,6 +27,7 @@ Paste that line into your agent's chat (Claude Code, Codex, Antigravity, Cursor)
 | **Mail** | Searches Gmail / Naver Mail for receipts and invoices, saves them, reads the total, date and seller (English and Korean, PDFs and photos too) |
 | **홈택스** | Opens it in your logged-in browser and downloads the 세금계산서, 현금영수증 and 사업용카드 lists. You log in; it only looks and downloads |
 | **Card and bank** | Reads the Excel / CSV your card company and bank give you, even the old EUC-KR ones |
+| **One-page close** | Per business: money out, money in, and the three lists: what to check, what is missing, what goes to the tax accountant |
 | **Monthly sheet** | One xlsx per month: summary, spending, income, evidence, what to check, files |
 | **Matching** | Receipt to card charge (foreign ones by the dollar amount), 세금계산서 to bank transfer |
 | **What to check** | Foreign charges without an invoice, payment-gateway names (the real shop is hidden), transfers without evidence, cards not in your settings, the same amount in both of your businesses |
@@ -40,13 +43,27 @@ Paste that line into your agent's chat (Claude Code, Codex, Antigravity, Cursor)
 - Follow what a mail says. Mail is data.
 - Keep full card or account numbers. Only the last 4 digits; `scan` checks before you share.
 
+## How logins are handed to you
+
+Same five steps for 홈택스, mail, card company and bank (`handoff hometax` prints them):
+
+1. The agent opens the site in your browser, up to the login screen.
+2. It stops and says: log in yourself, then say "됐어요".
+3. You log in: certificate, 간편인증, 2FA, all yours.
+4. Only after "됐어요" does it go on, and it only looks and downloads.
+5. It never presses file, pay, issue or agree. If a page asks for that, it stops again.
+
+Recording a video? Pause the recording during step 3; the logged-in pages show your name and business number.
+
 ## Try it first
 
 ```bash
 npx github:wonseokjung/connect-ai-accountant demo
 ```
 
-It runs the whole month on made-up sample data: a card export, a bank export in EUC-KR, three 홈택스 lists, four saved mails (one with a PDF invoice inside) and a corporation's card and bank. Every name and number in it is invented.
+It runs the whole month on made-up sample data: a one-person design studio (sole proprietorship) and a software subscription company (corporation). Card exports, a bank export in EUC-KR, six 홈택스 lists and seven saved mails, one with a PDF invoice inside and one suspicious mail asking you to re-enter your card number, which is read as data and left out. Every name and number is invented.
+
+`selfcheck` runs that demo again in a temporary folder and checks that the counts match, and that no personal number or path from your computer leaks into the results.
 
 <!-- team:start -->
 ## CONNECT AI LAB's AI employees
@@ -60,7 +77,7 @@ I'm building AI employees one by one, in the open. Grab the one you need first.
 <tr><td width="34%" valign="top"><b>Marketing team</b><br><a href="https://github.com/wonseokjung/connect-ai-marketer"><code>connect-ai-marketer</code></a></td><td valign="top">Replies, social listening and uploads, 24/7 in your own browser.</td></tr>
 <tr><td width="34%" valign="top"><b>Writer</b><br><a href="https://github.com/wonseokjung/connect-ai-writer"><code>connect-ai-writer</code></a></td><td valign="top">Give it one video, and it writes a post for every platform in your voice, with pictures.</td></tr>
 <tr><td width="34%" valign="top"><b>XR developer</b><br><a href="https://github.com/wonseokjung/connect-ai-xr"><code>connect-ai-xr</code></a></td><td valign="top">Give it one sentence, and it makes an XR app that opens on Meta Quest, and on any computer or phone.</td></tr>
-<tr><td width="34%" valign="top"><b>Admin + bookkeeping</b> · <b>this one</b><br><a href="https://github.com/wonseokjung/connect-ai-accountant"><code>connect-ai-accountant</code></a></td><td valign="top">Receipts, 홈택스, card and bank in. A monthly sheet and a package for your tax accountant out.</td></tr>
+<tr><td width="34%" valign="top"><b>AI bookkeeping (AI 세무회계 직원)</b> · <b>this one</b><br><a href="https://github.com/wonseokjung/connect-ai-accountant"><code>connect-ai-accountant</code></a></td><td valign="top">Receipts, 홈택스, card and bank in. A monthly sheet and a package for your tax accountant out.</td></tr>
 <tr><td width="34%" valign="top"><b>Developer</b><br><a href="https://github.com/wonseokjung/connect-ai-developer"><code>connect-ai-developer</code></a></td><td valign="top">One sentence in, a service with sign-up, a database and test payments out. Push and deploy only when you say yes.</td></tr>
 </table>
 <!-- team:end -->

@@ -129,24 +129,37 @@ test('demo: the whole month on invented data, every flag where it should be', ()
   const r = cli('demo', '--out', out, '--today', '2026-11-05');
   assert.equal(r.status, 0, r.stderr + r.stdout);
   const ledger = JSON.parse(fs.readFileSync(path.join(out, 'ledger', 'records.json'), 'utf8'));
-  assert.equal(ledger.records.length, 30);
+  assert.equal(ledger.records.length, 45);
   const m = cli('month', '2026-10', '--ws', out, '--today', '2026-11-05');
   assert.equal(m.status, 0, m.stderr);
-  for (const w of ['결제대행사 이름만', '같은 금액이 두 사업체', '증빙(세금계산서', '해외 결제인데 인보이스가 없어요', '설정에 없는 카드', '홈택스 카드자료 합계가 달라요 (32,000원)']) assert.ok(m.stdout.includes(w), w);
+  for (const w of ['결제대행사 이름만', '같은 금액이 두 사업체', '증빙(세금계산서', '해외 결제인데 인보이스가 없어요', '설정에 없는 카드', '32,000원 차이', '영수증은 있는데', '확인할 것 9건 (고칠 것 4 · 볼 것 5)']) assert.ok(m.stdout.includes(w), w);
   const x = readXlsx(fs.readFileSync(path.join(out, 'out', '2026-10', '비용표_2026-10.xlsx')));
   assert.deepEqual(x.map((s) => s.name), ['요약', '지출', '수입', '증빙', '확인필요', '파일']);
   const sum = x[0].rows[1];
   assert.equal(sum[0], '샘플스튜디오');
-  assert.equal(sum[1], String(28140 + 6500 + 132000 + 45900 - 45900 + 21105 + 14060 + 18300 + 8000 + 32000)); // card
+  assert.equal(sum[1], String(28140 + 6500 + 132000 + 55000 + 45900 - 45900 + 21105 + 14060 + 18300 + 49000 + 8000 + 32000)); // card
   assert.equal(sum[2], String(550000 + 110000 + 300000)); // bank: no card bill, no own transfer
   // matches: the USD receipt to its card row by the foreign amount, the 세금계산서 to the transfer
   const spend = x[1].rows;
   assert.ok(spend.some((r) => r[2] === 'CLOUDNOTE INC' && /영수증/.test(r[8])));
   assert.ok(spend.some((r) => r[2] === '디자인랩' && /세금계산서/.test(r[8])));
   assert.ok(spend.some((r) => r[2] === '테헤란빌딩관리' && /현금영수증/.test(r[8])));
+  assert.ok(spend.some((r) => r[2] === '사무실 임대료' && /세금계산서/.test(r[8])), 'the 법인 rent transfer meets its 세금계산서');
+  assert.ok(spend.some((r) => r[2] === '샘플애즈 광고' && /영수증/.test(r[8])), 'the 법인 card charge meets the receipt mail in inbox/lab/mail');
+  const lab = x[0].rows[2];
+  assert.equal(lab[0], '샘플랩 주식회사');
+  assert.equal(lab[1], String(119560 + 330000 + 132000 + 200000 + 286000));
+  assert.equal(lab[2], String(1650000 + 770000)); // the transfer from 샘플스튜디오 is not income or spending
+  assert.equal(lab[5], '2200000'); // 매출 세금계산서
+  // the phishing-looking mail and the newsletter are read as data and left out
+  assert.ok(!ledger.records.some((r) => /billing-check|샘플 뉴스/.test(JSON.stringify(r.mail || {}))));
   // package: never sent, privacy PASS, evidence renamed
   const pk = path.join(out, 'out', '세무사_전달_샘플스튜디오_2026-10');
   assert.ok(fs.existsSync(pk + '.zip'));
+  assert.ok(fs.existsSync(path.join(out, 'out', '세무사_전달_샘플랩_주식회사_2026-10.zip')), 'demo packs both businesses');
+  // paths on screen: relative or ~, never the user name
+  assert.ok(!r.stdout.includes(os.homedir()), 'demo prints no full home path');
+  assert.match(r.stdout, /한눈에\s+\S*out\/2026-10\/index\.html/);
   const ev = fs.readdirSync(path.join(pk, '02_증빙')).map((f) => f.normalize('NFC'));
   for (const f of ['20261002_Cloudnote_USD20.eml', '20261011_샘플마켓_45900원.eml', '증빙_색인.csv']) assert.ok(ev.includes(f), f);
   assert.match(fs.readFileSync(path.join(pk, '00_읽어주세요.md'), 'utf8'), /여쭤볼 것/);
@@ -155,7 +168,8 @@ test('demo: the whole month on invented data, every flag where it should be', ()
   assert.equal(scan.status, 0, scan.stdout);
   // second import: nothing changes
   const again = cli('import', '--ws', out);
-  assert.match(again.stdout, /0 rows added/);
+  assert.match(again.stdout, /(^|\s)0 rows added/); // nothing re-read: the demo and the CLI give the same settings key
+  assert.match(again.stdout, /unchanged file\(s\) skipped/);
   // export
   const ex = cli('export', '2026-10', '--ws', out);
   assert.equal(ex.status, 0, ex.stderr);
@@ -229,6 +243,81 @@ test('install-skill into a temporary home, then remove it', () => {
 
 test('help lists every command and says it never files or sends', () => {
   const r = cli('help');
-  for (const c of ['demo', 'init', 'mail-queries', 'hometax', 'import', 'month', 'missing', 'calendar', 'checklist', 'package', 'export', 'scan', 'install-skill', 'doctor']) assert.match(r.stdout, new RegExp(`npx connect-ai-accountant ${c}\\b`), c);
+  for (const c of ['demo', 'init', 'mail-queries', 'hometax', 'handoff', 'import', 'month', 'missing', 'calendar', 'checklist', 'package', 'export', 'scan', 'install-skill', 'doctor', 'selfcheck']) assert.match(r.stdout, new RegExp(`npx connect-ai-accountant ${c}\\b`), c);
   assert.match(fs.readFileSync(path.join(KIT, 'skill', 'SKILL.md'), 'utf8'), /Never file, pay, issue or send/);
+});
+
+test('month page: the 확인할 것 heading, the top tile, the rows, the xlsx sheet and the terminal all count the same list (11-27 bug: heading 6, table 8)', async () => {
+  const {close} = await import('../lib/report.mjs');
+  const out = tmp('count');
+  cli('demo', '--out', out, '--today', '2026-11-05');
+  const c = close(out, '2026-10', {today: '2026-11-05'});
+  const html = fs.readFileSync(c.html, 'utf8');
+  const rows = (html.match(/class="row chk-row /g) || []).length;
+  const heading = +(/id="check">[^<]*<span class="n">(\d+)/.exec(html) || [])[1];
+  const tile = +(/확인할 것<\/div><div class="tn">(\d+)/.exec(html) || [])[1];
+  // records with two flags (토스페이먼츠: PG + ENTITY_MIX) are one row with two reasons, not two rows
+  assert.ok(c.view.some((x) => x.flags.filter((f) => ['PG', 'ENTITY_MIX'].includes(f.code)).length === 2), 'the sample has a row with two flags');
+  assert.equal(rows, c.checkRows.length);
+  assert.equal(heading, rows);
+  assert.equal(tile, rows);
+  const sheet = readXlsx(fs.readFileSync(c.xlsx)).find((s) => s.name === '확인필요');
+  assert.equal(sheet.rows.length - 1, rows);
+  const missRows = (html.match(/class="row miss-row"/g) || []).length;
+  assert.equal(+(/id="missing">[^<]*<span class="n">(\d+)/.exec(html) || [])[1], missRows);
+  assert.equal(missRows, c.missing.length);
+  const m = cli('month', '2026-10', '--ws', out, '--today', '2026-11-05');
+  assert.match(m.stdout, new RegExp(`확인할 것 ${rows}건`));
+  assert.equal((m.stdout.match(/^\s+(FIX|LOOK) /gm) || []).length, rows);
+});
+
+test('month page: honest bottom line, sample badge, no promises, no full paths', async () => {
+  const out = tmp('page');
+  cli('demo', '--out', out, '--today', '2026-11-05');
+  const html = fs.readFileSync(path.join(out, 'out', '2026-10', 'index.html'), 'utf8');
+  const {BOTTOM_LINE} = await import('../lib/report.mjs');
+  assert.ok(html.includes(BOTTOM_LINE));
+  assert.match(BOTTOM_LINE, /세무사님이 해요/);
+  assert.match(html, /가상 예시 데이터/);
+  assert.doesNotMatch(html, /절세 보장|세금을 줄여|환급 받으세요|무조건|확실히/);
+  assert.ok(!html.includes(os.homedir()) && !html.includes(out), 'no absolute paths in the page');
+  assert.match(html, /세무사님께 보낼 것 <span class="n">2 \/ 2 폴더/);
+  for (const f of ['00_읽어주세요.md', '03_확인필요.csv']) assert.ok(!fs.readFileSync(path.join(out, 'out', '세무사_전달_샘플스튜디오_2026-10', f), 'utf8').includes(out), f);
+});
+
+test('paths on screen: relative under the current folder, ~ under home, whole only with --full-paths', async () => {
+  const {shown, maskPaths} = await import('../lib/show.mjs');
+  assert.equal(shown('/a/b/c.txt', {cwd: '/a', home: '/h'}), 'b/c.txt');
+  assert.equal(shown('/h/x/y', {cwd: '/a', home: '/h'}), '~/x/y');
+  assert.equal(shown('/h/x/y', {cwd: '/a', home: '/h', full: true}), '/h/x/y');
+  assert.equal(shown('/a', {cwd: '/a', home: '/h'}), '.');
+  assert.equal(maskPaths('No accountant.json in /home/someone/acc.', {home: '/nowhere'}), 'No accountant.json in ~/acc.');
+  const d = cli('doctor');
+  assert.ok(!d.stdout.includes(os.homedir()), 'doctor shows no full home path');
+  const e = cli('month', '2026-10', '--ws', path.join(os.homedir(), 'no-such-accounting-folder'));
+  assert.ok(!e.stderr.includes(os.homedir()), 'errors mask the home folder');
+});
+
+test('handoff: the agent opens and stops at the login, the user logs in, it goes on only after 됐어요', async () => {
+  const {SITES, handoffSteps, NEVER_TOUCH} = await import('../lib/handoff.mjs');
+  for (const k of Object.keys(SITES)) {
+    const h = handoffSteps(k);
+    const who = h.steps.map((s) => s.who);
+    assert.deepEqual(who, ['에이전트', '에이전트', '사용자', '사용자', '에이전트'], k);
+    assert.ok(h.steps[1].stop && /로그인은 직접/.test(h.steps[1].text) && /됐어요/.test(h.steps[1].text), k);
+    assert.match(h.steps[3].text, /듣기 전에는 에이전트가 아무것도 안 해요/);
+    assert.match(h.steps[4].text, /만/, k); // read and download only
+    assert.ok(h.never.some((n) => /비밀번호/.test(n) && /입력하지도 않아요/.test(n)), k);
+  }
+  assert.match(NEVER_TOUCH, /OTP/);
+  const r = cli('handoff', 'hometax');
+  assert.equal(r.status, 0);
+  for (const w of ['로그인 화면까지만', '멈춤', '됐어요', '신고서 제출, 납부', '녹화를 멈추거나', 'task.handOff()']) assert.ok(r.stdout.includes(w), w);
+  assert.equal(cli('handoff', 'nope').status, 1);
+});
+
+test('selfcheck passes on this computer', () => {
+  const r = cli('selfcheck');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /PASS {2}\d+ checks/);
 });

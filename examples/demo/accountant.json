@@ -1,10 +1,12 @@
 {
-  "$about": "Invented sample: two businesses. Every name and number is made up.",
+  "$about": "Invented sample: one owner, two businesses. Every name and number is made up.",
+  "sample": true,
   "entities": [
     {
       "id": "studio",
       "name": "샘플스튜디오",
       "type": "개인일반",
+      "about": "1인 디자인·영상 스튜디오",
       "fiscalYearEnd": 12,
       "cards": [
         "5678"
@@ -18,6 +20,7 @@
       "id": "lab",
       "name": "샘플랩 주식회사",
       "type": "법인",
+      "about": "소프트웨어 구독 서비스",
       "fiscalYearEnd": 12,
       "cards": [
         "9012"

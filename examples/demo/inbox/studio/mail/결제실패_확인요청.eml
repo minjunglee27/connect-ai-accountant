@@ -1,0 +1,17 @@
+From: "Billing Support" <alert@billing-check.example>
+To: owner@example.com
+Subject: =?UTF-8?B?W+q4tOq4iV0g6rKw7KCc6rCAIOyLpO2MqO2WiOyWtOyalC4g7Lm065OcIOygleuztOulvCDri6Tsi5wg7J6F66Cl7ZW0IOyjvOyEuOyalA==?=
+Date: Thu, 22 Oct 2026 09:00:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b0undary42"
+
+--b0undary42
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: base64
+
+PHA+6rOg6rCd64uY7J2YIOqysOygnOqwgCDsi6TtjKjtlojslrTsmpQuIOyVhOuemCDrp4Htgazs
+l5DshJwg7Lm065OcIOuyiO2YuOyZgCDruYTrsIDrsojtmLjrpbwg64uk7IucIOyeheugpe2VtCDs
+o7zshLjsmpQuIDI07Iuc6rCEIOyViOyXkCDslYgg7ZWY7Iuc66m0IOqzhOygleydtCDsoJXsp4Dr
+j7zsmpQuPC9wPjxwPjxhIGhyZWY9Imh0dHBzOi8vYmlsbGluZy1jaGVjay5leGFtcGxlL3Zlcmlm
+eSI+7KeA6riIIO2ZleyduO2VmOq4sDwvYT48L3A+
+--b0undary42--
