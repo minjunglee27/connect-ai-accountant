@@ -1,6 +1,6 @@
 # Mail: finding receipts and invoices
 
-`ACCT mail-queries <period>` prints the searches. Do them in the user's own logged-in mail (Ego Lite or Chrome). The user logs in: `ACCT handoff gmail` or `ACCT handoff naver` (open, stop at the login, wait for 됐어요, then read and save only).
+`ACCT mail-queries <period>` prints the searches. Do them in the user's own logged-in mail (CONNECT AI Browser as the agent `accountant`, Ego Lite or Chrome). The user logs in: `ACCT handoff gmail` or `ACCT handoff naver` (open, stop at the login, wait for 됐어요, then read and save only).
 
 ## Gmail
 

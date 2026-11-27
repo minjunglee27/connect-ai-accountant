@@ -54,7 +54,7 @@ const HELP = `
   npx ${KIT_NAME} export <period>              the month as a Beancount / hledger journal (--format beancount|hledger)
   npx ${KIT_NAME} scan <folder>                look for full card numbers and resident numbers before you share a folder
   npx ${KIT_NAME} install-skill                add the agent skill (Claude Code, Codex, Antigravity, Cursor)
-  npx ${KIT_NAME} doctor                       Node, PDF / OCR tools, Ego Lite, skill
+  npx ${KIT_NAME} doctor                       Node, PDF / OCR tools, your browser, skill
   npx ${KIT_NAME} selfcheck                    run the demo in a temp folder and check counts, privacy and paths
 
   period     2026-10  ·  2026-Q3  ·  2026-H2  ·  2026
@@ -277,7 +277,8 @@ async function main() {
         for (const n of h.never) log(`  ${'안 함'}   ${n}`);
         log(`  ${'멈춤'}   ${h.stopAgain}`);
         log(dimmed(`  촬영    ${h.camera}`));
-        log(dimmed('  agents  Ego Lite: at step 2 call task.handOff() and end the round; after "됐어요", resume the same space (task.userPage()).'));
+        log(dimmed('  agents  CONNECT AI Browser (agent "accountant", a new space): at step 2 call task.handOff() and end the round; after "됐어요", takeOverTaskSpace(<that space>) and go on.' + (h.site.agentsOff ? ' This site is on its deny list: use Ego Lite or Chrome.' : '')));
+        log(dimmed('          Ego Lite: at step 2 call task.handOff() and end the round; after "됐어요", resume the same space (task.userPage()).'));
       }
       if (!pos[1]) log(dimmed(`\n  다른 사이트도 순서는 같아요: ${Object.keys(SITES).slice(1).map((k) => 'handoff ' + k).join(' · ')}`));
       return;

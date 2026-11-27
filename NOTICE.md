@@ -10,6 +10,7 @@ Apart from ECharts above, none of these are copied into this package. They are e
 
 | Project | Licence | How it is used | How |
 |---|---|---|---|
+| CONNECT AI Browser (`cab`, github.com/wonseokjung/connect-ai-browser) | MIT | the user's logged-in browser for mail and card sites, as the agent `accountant`, while the user does every login. 홈택스 and banks stay on its deny list | Used, not included |
 | Ego Lite (`ego-browser`, lite.ego.app) | its own terms | the user's logged-in browser, so the agent can read mail and 홈택스 while the user does every login | Used, not included (agent skill `ego-browser`) |
 | [invoice2data](https://github.com/invoice-x/invoice2data) | MIT | the idea of per-seller templates (keywords that identify the seller + one pattern per field) | Idea. Our own code and JSON format in `lib/receipts.mjs` |
 | [poppler `pdftotext`](https://poppler.freedesktop.org/) | GPL-2.0 | text from PDF receipts | Used, not included (called if installed) |

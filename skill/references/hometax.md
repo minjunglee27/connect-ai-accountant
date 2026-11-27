@@ -5,7 +5,7 @@ The user logs in. You only search, look and download. Menu names change when 홈
 ## Before you start
 
 - Ask which business first (개인사업자 and 법인 are separate logins).
-- Do the login hand-off (`ACCT handoff hometax`, and the section in SKILL.md): open https://www.hometax.go.kr in the user's browser (Ego Lite or Chrome), stop at the login screen and say "홈택스 로그인 화면 열어 뒀어요. 로그인은 직접 해 주세요. 다 되면 '됐어요' 라고 말해 주시면 이어서 할게요." In Ego Lite call `task.handOff()` and end the round. Go on only after they say 됐어요, and check by looking that the page shows them logged in.
+- Do the login hand-off (`ACCT handoff hometax`, and the section in SKILL.md): open https://www.hometax.go.kr in the user's browser (Ego Lite or Chrome; CONNECT AI Browser keeps 홈택스 off for agents, on its deny list), stop at the login screen and say "홈택스 로그인 화면 열어 뒀어요. 로그인은 직접 해 주세요. 다 되면 '됐어요' 라고 말해 주시면 이어서 할게요." In Ego Lite call `task.handOff()` and end the round. Go on only after they say 됐어요, and check by looking that the page shows them logged in.
 - Never press: 신고서 제출, 납부, 발급, 수정, 삭제, 정보 변경, 동의. If a page asks for any of that, stop and tell the user.
 
 ## The lists
