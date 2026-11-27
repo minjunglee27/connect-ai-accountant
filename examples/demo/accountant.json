@@ -14,7 +14,18 @@
       "accounts": [
         "1122"
       ],
-      "default": true
+      "default": true,
+      "profile": {
+        "industryGroup": "다",
+        "lastYearRevenue": 62000000,
+        "books": "간편장부",
+        "yellowUmbrella": false,
+        "cardSales": true,
+        "bizCardsRegistered": true,
+        "startedOn": "2024-03-04",
+        "region": "수도권",
+        "youthFounder": true
+      }
     },
     {
       "id": "lab",
@@ -27,7 +38,13 @@
       ],
       "accounts": [
         "3344"
-      ]
+      ],
+      "profile": {
+        "yellowUmbrella": false,
+        "startedOn": "2025-02-10",
+        "region": "과밀억제권역",
+        "youthFounder": false
+      }
     }
   ],
   "ownNames": [

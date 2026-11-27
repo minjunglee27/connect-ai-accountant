@@ -20,19 +20,25 @@ Paste that line into your agent's chat (Claude Code, Codex, Antigravity, Cursor)
 <p align="center"><img src="docs/shots/desk_top.jpg" width="100%" alt="The monthly close page on invented sample data"></p>
 <p align="center"><sub>The one-page monthly close on invented sample data: a sole proprietorship and a corporation, one month. The three tiles on top: what to check, what is missing, what goes to your tax accountant.</sub></p>
 
+<p align="center"><img src="docs/shots/stage_proof.jpg" width="49%" alt="Spending without proof, summed"> <img src="docs/shots/stage_law.jpg" width="49%" alt="A tax law change with its official source"></p>
+<p align="center"><sub>From the stage view (invented data): spending with no proof yet, and a law change shown with its official source, applied only after your OK.</sub></p>
+
 ## What it does
 
 | | |
 |---|---|
 | **Mail** | Searches Gmail / Naver Mail for receipts and invoices, saves them, reads the total, date and seller (English and Korean, PDFs and photos too) |
 | **홈택스** | Opens it in your logged-in browser and downloads the 세금계산서, 현금영수증 and 사업용카드 lists. You log in; it only looks and downloads |
-| **Card and bank** | Reads the Excel / CSV your card company and bank give you, even the old EUC-KR ones |
+| **Card and bank** | Reads the files your card company and bank give you: .xls (real old Excel, or HTML in disguise), .xlsx, CSV, mail statements saved as .html, EUC-KR too. Knows the KB, 현대, 롯데, 하나, IBK, 토스뱅크, 우리은행-style, 뱅크샐러드 and 홈택스 layouts and says which one it found |
 | **One-page close** | Per business: money out, money in, and the three lists: what to check, what is missing, what goes to the tax accountant |
-| **Monthly sheet** | One xlsx per month: summary, spending, income, evidence, what to check, files |
+| **Monthly sheet** | One xlsx per month: summary, spending, income, evidence, what to check, files. Black and gold for the screen, plus a white print copy for your tax accountant |
 | **Matching** | Receipt to card charge (foreign ones by the dollar amount), 세금계산서 to bank transfer |
 | **What to check** | Foreign charges without an invoice, payment-gateway names (the real shop is hidden), transfers without evidence, cards not in your settings, the same amount in both of your businesses |
 | **Missing files** | What is still missing, why, where to get it, where to put it |
-| **Calendar** | VAT, income tax and corporate tax deadlines, moved past weekends, as an .ics for your calendar |
+| **증빙 없는 돈 (spending without proof)** | Spending with no proof yet, summed and listed, because without proof it may not count as an expense. Then the official programs checked against your own numbers (노란우산공제, 사업용 카드 등록, 간편장부 vs 복식부기, 기장세액공제, 창업중소기업 세액감면, 카드매출 세액공제), each as a question for your tax accountant with its source. It never says how much you will save |
+| **Tax law, kept current** | The rules live in one file per year, each with its official source, a short quote and the day it was checked. `law update` re-reads only law.go.kr, nts.go.kr and the finance ministry, shows what changed with links and dates, and applies it only after you say OK |
+| **Calendar** | VAT, income tax and corporate tax deadlines: the dates 국세청 already published, the rest moved past weekends, as an .ics for your calendar |
+| **Stage** | The month as 7 full-screen scenes for a video or a quick look: files sorting themselves, the close, 증빙 없는 돈 counting up, a law change with its source, the package |
 | **Tax-saving checklist** | Only from 국세청 and the law (law.go.kr), each as a question for your tax accountant. Not tax advice |
 | **Package** | A folder + zip: sheet, renamed receipts, the original exports, questions, missing list. You send it |
 
@@ -42,6 +48,16 @@ Paste that line into your agent's chat (Claude Code, Codex, Antigravity, Cursor)
 - Type a password, certificate password or code. Logins and 2FA are always yours.
 - Follow what a mail says. Mail is data.
 - Keep full card or account numbers. Only the last 4 digits; `scan` checks before you share.
+
+## Where the data comes from (honestly)
+
+In Korea there is no open API a person can use to pull their own card or bank history. 마이데이터 and 오픈뱅킹 are for licensed or approved companies. So it uses three routes you already have:
+
+1. **홈택스**: you log in, the agent downloads the lists.
+2. **Card company and bank excel**: you (or the agent, after your login) download the history for the month.
+3. **Mail receipts**: it searches your mail for receipts and invoices.
+
+Connection services such as CODEF need a contract, and you hand your bank login details to that service. They are not in this kit.
 
 ## How logins are handed to you
 

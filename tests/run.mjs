@@ -255,7 +255,7 @@ test('month page: the 확인할 것 heading, the top tile, the rows, the xlsx sh
   const html = fs.readFileSync(c.html, 'utf8');
   const rows = (html.match(/class="row chk-row /g) || []).length;
   const heading = +(/id="check">[^<]*<span class="n">(\d+)/.exec(html) || [])[1];
-  const tile = +(/확인할 것<\/div><div class="tn">(\d+)/.exec(html) || [])[1];
+  const tile = +(/확인할 것<\/div><div class="tn"><span class="cu" data-to="\d+">(\d+)/.exec(html) || [])[1];
   // records with two flags (토스페이먼츠: PG + ENTITY_MIX) are one row with two reasons, not two rows
   assert.ok(c.view.some((x) => x.flags.filter((f) => ['PG', 'ENTITY_MIX'].includes(f.code)).length === 2), 'the sample has a row with two flags');
   assert.equal(rows, c.checkRows.length);
@@ -320,4 +320,174 @@ test('selfcheck passes on this computer', () => {
   const r = cli('selfcheck');
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /PASS {2}\d+ checks/);
+});
+
+// ---- v0.3: real-world card and bank files (every name and number below is invented) ----
+const {sniff, readXls, readHtmlTables} = await import('../lib/xls.mjs');
+const {detectProfile} = await import('../lib/tables.mjs');
+
+// a minimal Excel 97 (BIFF8) writer, test-only: one sheet, strings via SST (the last one split by a CONTINUE record),
+// numbers via NUMBER, column 0 of numeric rows formatted as a date when dateCol is set
+function biff8(rows, {dateCol = -1} = {}) {
+  const rec = (type, data) => { const h = Buffer.alloc(4); h.writeUInt16LE(type, 0); h.writeUInt16LE(data.length, 2); return Buffer.concat([h, data]); };
+  const u16 = (n) => { const b = Buffer.alloc(2); b.writeUInt16LE(n); return b; };
+  const u32 = (n) => { const b = Buffer.alloc(4); b.writeUInt32LE(n); return b; };
+  const strs = [], idx = new Map();
+  for (const r of rows) for (const v of r) if (typeof v === 'string' && v !== '' && !idx.has(v)) { idx.set(v, strs.length); strs.push(v); }
+  const xstr = (s) => Buffer.concat([u16(s.length), Buffer.from([1]), Buffer.from(s, 'utf16le')]);
+  const bof = (dt) => rec(0x0809, Buffer.concat([u16(0x0600), u16(dt), Buffer.alloc(12)]));
+  const xf = (fmt) => rec(0x00e0, Buffer.concat([u16(0), u16(fmt), Buffer.alloc(16)]));
+  // SST: all but the last string in the record, the last string split in half across a CONTINUE
+  const head = Buffer.concat([u32(strs.length), u32(strs.length)]);
+  const last = strs[strs.length - 1], cut = Math.ceil(last.length / 2);
+  const body = Buffer.concat([...strs.slice(0, -1).map(xstr), u16(last.length), Buffer.from([1]), Buffer.from(last.slice(0, cut), 'utf16le')]);
+  const sst = Buffer.concat([rec(0x00fc, Buffer.concat([head, body])), rec(0x003c, Buffer.concat([Buffer.from([1]), Buffer.from(last.slice(cut), 'utf16le')]))]);
+  const name = Buffer.from('이용내역', 'utf16le');
+  const bsLen = 4 + 8 + name.length;
+  const globalsLen = bof(5).length + xf(0).length * 2 + bsLen + sst.length + 4;
+  const bs = rec(0x0085, Buffer.concat([u32(globalsLen), Buffer.from([0, 0, 4, 1]), name]));
+  const cells = [];
+  rows.forEach((r, ri) => r.forEach((v, ci) => {
+    if (v === '' || v === null || v === undefined) return;
+    if (typeof v === 'number') { const d = Buffer.alloc(14); d.writeUInt16LE(ri, 0); d.writeUInt16LE(ci, 2); d.writeUInt16LE(ci === dateCol ? 1 : 0, 4); d.writeDoubleLE(v, 6); cells.push(rec(0x0203, d)); }
+    else cells.push(rec(0x00fd, Buffer.concat([u16(ri), u16(ci), u16(0), u32(idx.get(v))])));
+  }));
+  const eof = rec(0x000a, Buffer.alloc(0));
+  let wb = Buffer.concat([bof(5), xf(0), xf(14), bs, sst, eof, bof(0x10), ...cells, eof]);
+  if (wb.length < 4096) wb = Buffer.concat([wb, Buffer.alloc(4096 - wb.length)]); // keep it out of the mini stream
+  // compound file: header, sector 0 = FAT, sector 1 = directory, then the Workbook stream
+  const nWb = Math.ceil(wb.length / 512);
+  const hdr = Buffer.alloc(512, 0);
+  Buffer.from('d0cf11e0a1b11ae1', 'hex').copy(hdr, 0);
+  hdr.writeUInt16LE(0x3e, 0x18); hdr.writeUInt16LE(3, 0x1a); hdr.writeUInt16LE(0xfffe, 0x1c); hdr.writeUInt16LE(9, 0x1e); hdr.writeUInt16LE(6, 0x20);
+  hdr.writeUInt32LE(1, 0x2c); hdr.writeUInt32LE(1, 0x30); hdr.writeUInt32LE(4096, 0x38);
+  hdr.writeUInt32LE(0xfffffffe, 0x3c); hdr.writeUInt32LE(0xfffffffe, 0x44);
+  for (let i = 0; i < 109; i++) hdr.writeUInt32LE(i === 0 ? 0 : 0xffffffff, 0x4c + i * 4);
+  const fat = Buffer.alloc(512, 0xff);
+  fat.writeUInt32LE(0xfffffffd, 0); fat.writeUInt32LE(0xfffffffe, 4);
+  for (let i = 0; i < nWb; i++) fat.writeUInt32LE(i === nWb - 1 ? 0xfffffffe : 3 + i, (2 + i) * 4);
+  const dir = Buffer.alloc(512, 0);
+  const entry = (o, nm, type, child, start, size) => {
+    const n = Buffer.from(nm + '\0', 'utf16le'); n.copy(dir, o); dir.writeUInt16LE(n.length, o + 0x40); dir[o + 0x42] = type; dir[o + 0x43] = 1;
+    dir.writeUInt32LE(0xffffffff, o + 0x44); dir.writeUInt32LE(0xffffffff, o + 0x48); dir.writeUInt32LE(child, o + 0x4c);
+    dir.writeUInt32LE(start, o + 0x74); dir.writeUInt32LE(size, o + 0x78);
+  };
+  entry(0, 'Root Entry', 5, 1, 0xfffffffe, 0);
+  entry(128, 'Workbook', 2, 0xffffffff, 2, wb.length);
+  for (const o of [256, 384]) { dir.writeUInt32LE(0xffffffff, o + 0x44); dir.writeUInt32LE(0xffffffff, o + 0x48); dir.writeUInt32LE(0xffffffff, o + 0x4c); }
+  return Buffer.concat([hdr, fat, dir, wb, Buffer.alloc(nWb * 512 - wb.length)]);
+}
+
+test('xls: a real Excel 97 file is read (SST across CONTINUE, numbers, date format), and the year comes from the title', () => {
+  const buf = biff8([
+    ['샘플카드 2026년 01월 이용대금명세서'],
+    [],
+    ['이용일자', '이용카드', '이용가맹점', '이용금액', '할부', '적립'],
+    ['12.30', '본인 1111', '샘플 문구점', 12000, '', ''],
+    ['', '', '즉시할인', -1000, '', ''],
+    ['01.04', '본인 1111', '아주 긴 이름의 샘플 클라우드 서비스 주식회사 서울 본점', 33000, '', ''],
+    ['합계', '', '', 44000, '', ''],
+  ]);
+  assert.equal(sniff(buf), 'xls');
+  const [sheet] = readXls(buf);
+  assert.equal(sheet.name, '이용내역');
+  assert.equal(sheet.rows[5][2], '아주 긴 이름의 샘플 클라우드 서비스 주식회사 서울 본점');
+  const r = rowsToRecords(sheet.rows, {file: 'kb.xls', fileName: 'kb.xls'});
+  assert.equal(r.profile.id, 'kb-card-statement');
+  assert.equal(r.kind, 'card');
+  assert.equal(r.records.length, 2);
+  assert.equal(r.records[0].date, '2025-12-30'); // December line on a January statement
+  assert.equal(r.records[0].amount, 11000); // the discount line folds into the purchase above it
+  assert.equal(r.records[1].date, '2026-01-04');
+  const d = readXls(biff8([['승인일자', '가맹점명', '승인금액'], [46299, '샘플', 5000]], {dateCol: 0}))[0].rows;
+  assert.equal(d[1][0], '2026-10-04');
+});
+
+test('html saved as .xls (card mail): rowspan, a foreign amount on the merchant name, cancel flags, 매출 buyer names', () => {
+  const html = Buffer.from('<html><head><meta charset="utf-8"></head><body><table><tr><td colspan="6">샘플카드 2026년 10월 이용대금명세서</td></tr>' +
+    '<tr><th>이용일</th><th>이용카드</th><th>이용가맹점</th><th>이용금액</th><th>회차</th><th>결제금액</th></tr>' +
+    '<tr><td rowspan="2">10.05</td><td>본인 2222</td><td>SAMPLE CLOUD INC,USD:28.00</td><td>39,200</td><td>1</td><td>39,200</td></tr>' +
+    '<tr><td>본인 2222</td><td>샘플 꽃집</td><td>25,000</td><td>1</td><td>25,000</td></tr></table></body></html>');
+  assert.equal(sniff(html), 'html');
+  const [t] = readHtmlTables(html);
+  const r = rowsToRecords(t.rows, {file: 'hd.xls'});
+  assert.equal(r.profile.id, 'hyundai-card-mail');
+  assert.equal(r.records[0].desc, 'SAMPLE CLOUD INC');
+  assert.equal(r.records[0].fxCurrency, 'USD');
+  assert.equal(r.records[0].fxAmount, 28);
+  assert.equal(r.records[1].date, '2026-10-05'); // rowspan carried the date down
+  const lotte = rowsToRecords([['이용일자', '이용시간', '이용카드', '이용가맹점', '이용금액', '취소여부'], ['2026.10.07', '10:00', '본인 3333', '샘플 식당', '18,000', 'Y'], ['2026.10.08', '11:00', '본인 3333', '샘플 식당', '9,000', 'N']], {file: 'l.xlsx'});
+  assert.equal(lotte.profile.id, 'lotte-card');
+  assert.deepEqual(lotte.records.map((x) => x.amount), [-18000, 9000]);
+  const sales = rowsToRecords([['전자세금계산서 목록'], [], [], [], [], ['작성일자', '승인번호', '공급자사업자등록번호', '상호', '공급받는자사업자등록번호', '상호', '합계금액', '공급가액', '세액'], ['2026-10-10', '20261010-1', '123-45-67890', '샘플스튜디오', '987-65-43210', '샘플 고객사', '1,100,000', '1,000,000', '100,000']], {file: 's.xlsx', fileName: '세금계산서_매출.xlsx'});
+  assert.equal(sales.profile.id, 'hometax-tax-invoice');
+  assert.equal(sales.records[0].direction, 'in');
+  assert.equal(sales.records[0].desc, '샘플 고객사');
+});
+
+test('bank layouts: 토스뱅크 keeps no counterparty account, 우리은행 형식 in/out, 뱅크샐러드 signed amounts', () => {
+  const toss = rowsToRecords([['거래 일시', '적요', '거래 유형', '거래 기관', '계좌번호', '거래 금액', '거래 후 잔액', '메모'], ['2026.10.03 09:12:00', '샘플상회', '체크카드결제', '토스뱅크', '100012345678', '-15,000', '985,000', '']], {file: 't.xlsx', fileName: 't.xlsx'});
+  assert.equal(toss.profile.id, 'tossbank');
+  assert.equal(toss.records[0].direction, 'out');
+  assert.equal(toss.records[0].account, undefined);
+  const woori = rowsToRecords([['거래일시', '적요', '기재내용', '찾으신금액', '맡기신금액', '거래후잔액'], ['2026.10.04', '이체', '김OO', '0', '500,000', '1,500,000']], {file: 'w.xls'});
+  assert.equal(woori.profile.id, 'woori-bank');
+  assert.equal(woori.records[0].direction, 'in');
+  const bs = rowsToRecords([['날짜', '시간', '타입', '대분류', '소분류', '내용', '금액', '화폐', '결제수단', '메모'], ['2026-10-05', '12:30', '지출', '식비', '', '샘플 분식', '-8,000', 'KRW', '샘플카드', ''], ['2026-10-06', '09:00', '지출', '쇼핑', '', '샘플 몰 환불', '12,000', 'KRW', '샘플카드', ''], ['2026-10-07', '10:00', '수입', '사업', '', '샘플 고객사', '300,000', 'KRW', '샘플은행 입출금', '']], {file: 'b.xlsx'});
+  assert.equal(bs.profile.id, 'banksalad');
+  assert.deepEqual(bs.records.map((x) => [x.kind, x.direction, x.amount]), [['card', 'out', 8000], ['card', 'out', -12000], ['bank', 'in', 300000]]);
+  assert.equal(detectProfile(['날짜', '금액']), null);
+});
+
+test('import: an .xls that is really HTML, a real .xls, and a mail-saved .html statement all land as tables', () => {
+  const ws = tmp('xls');
+  cli('init', ws);
+  const inbox = path.join(ws, 'inbox');
+  fs.writeFileSync(path.join(inbox, '카드_10월.xls'), '<table><tr><td>이용일자</td><td>이용카드</td><td>이용가맹점</td><td>이용금액</td><td>취소여부</td><td>이용시간</td></tr><tr><td>2026.10.02</td><td>본인 4444</td><td>샘플 카페</td><td>4,500</td><td>N</td><td>09:00</td></tr></table>');
+  fs.writeFileSync(path.join(inbox, '카드_9월.xls'), biff8([['이용일자', '이용카드', '이용가맹점', '이용금액', '할부'], ['2026.09.30', '본인 4444', '샘플 서점', 21000, '']]));
+  fs.writeFileSync(path.join(inbox, '명세서.html'), '<meta charset="utf-8"><table><tr><th>이용일</th><th>이용카드</th><th>이용가맹점</th><th>이용금액</th><th>회차</th></tr><tr><td>2026.10.09</td><td>본인 4444</td><td>샘플 공방</td><td>7,000</td><td>1</td></tr></table>');
+  const r = cli('import', '--ws', ws);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /HTML 표 · 롯데카드/);
+  assert.match(r.stdout, /xls \(Excel 97\) · KB국민카드/);
+  assert.match(r.stdout, /현대카드/);
+  const led = JSON.parse(fs.readFileSync(path.join(ws, 'ledger', 'records.json'), 'utf8'));
+  assert.equal(led.records.filter((x) => x.kind === 'card').length, 3);
+});
+
+test('세법 파일: every rule has an official source and a quote; a proposal needs official sources and an OK', async () => {
+  const law = await import('../lib/law.mjs');
+  const r = law.loadRules(2026);
+  assert.ok(r.rules.length >= 15);
+  for (const x of r.rules) {
+    assert.ok(x.verified === true, x.id);
+    assert.ok(x.sources.length && x.sources.every((s) => law.isOfficial(s.url)), x.id);
+    assert.ok(x.quote, x.id);
+  }
+  for (const c of r.changes) assert.ok(c.sources.every((s) => law.isOfficial(s.url)), c.id);
+  assert.equal(law.isOfficial('https://www.nts.go.kr.evil.example/x'), false);
+  assert.equal(law.isOfficial('https://blog.naver.com/x'), false);
+  const ws = tmp('law');
+  cli('init', ws);
+  const bad = {year: 2026, checked: '2026-11-27', rules: [{id: 'proof-30k', title: 't', value: 'x', sources: [{url: 'https://blog.example.com'}]}]};
+  assert.equal(law.applyRules(ws, bad, {ok: true}).applied, false);
+  const good = {year: 2026, checked: '2026-11-27', changes: [{id: 'n1', title: 't', before: 'a', after: 'b', sources: [{url: 'https://www.law.go.kr/x'}]}]};
+  assert.equal(law.applyRules(ws, good).applied, false); // no OK yet
+  assert.equal(law.applyRules(ws, good, {ok: true}).applied, true);
+  assert.ok(law.loadRules(2026, {ws}).changes.some((c) => c.id === 'n1'));
+  const {deadlines} = await import('../lib/calendar.mjs');
+  const vat = deadlines({id: 'a', name: 'a', type: '개인일반'}, 2026).find((d) => d.key === 'vat-pre-1' || /예정/.test(d.title));
+  assert.ok(vat);
+});
+
+test('savings: money without proof is summed, programs are questions with sources, never a promised amount', () => {
+  const out = tmp('sv');
+  cli('demo', '--out', out, '--today', '2026-11-05');
+  const r = cli('savings', '2026-10', '--ws', out);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /2,090,665원 \(4건\)/);
+  assert.doesNotMatch(r.stdout, /절세액|아낄 수 있|줄어듭니다|돌려받/);
+  const md = fs.readFileSync(path.join(out, 'out', '2026-10', '증빙없는돈_세무사질문_2026-10.md'), 'utf8');
+  assert.match(md, /세무사님이 정해요/);
+  assert.ok(fs.existsSync(path.join(out, 'out', '2026-10', 'stage.html')));
 });

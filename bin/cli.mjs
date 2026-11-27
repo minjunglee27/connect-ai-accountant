@@ -9,7 +9,7 @@ import {banner, gold, dimmed} from '../lib/banner.mjs';
 import {shown, maskPaths, setFullPaths} from '../lib/show.mjs';
 
 const argv = process.argv.slice(2);
-const VALUE_FLAGS = ['format', 'ws', 'entity', 'kind', 'direction', 'ics', 'withholding', 'out', 'agent', 'dir', 'name', 'type', 'year', 'today'];
+const VALUE_FLAGS = ['character', 'format', 'ws', 'entity', 'kind', 'direction', 'ics', 'withholding', 'out', 'agent', 'dir', 'name', 'type', 'year', 'today'];
 const flag = (n) => argv.includes('--' + n);
 const opt = (n, d = null) => {
   const i = argv.indexOf('--' + n);
@@ -35,11 +35,18 @@ const HELP = `
   npx ${KIT_NAME} hometax                      which lists to download from 홈택스 (you log in yourself)
   npx ${KIT_NAME} handoff <site>               logins are yours: the agent opens the site and stops, you log in, say 됐어요, then it goes on
                                                site: hometax · gmail · naver · card · bank
+  npx ${KIT_NAME} sources                      where the data comes from: 홈택스, card / bank excel, mail receipts (no login by the AI)
   npx ${KIT_NAME} import                       read everything in inbox/: card, bank, 홈택스 exports, .eml, pdf, photos
   npx ${KIT_NAME} month <period>               the monthly close: 비용표.xlsx, 확인할 것, 빠진 자료, desk page
   npx ${KIT_NAME} missing <period>             only the list of files still missing, and where to get each one
   npx ${KIT_NAME} calendar <year>              VAT / income / corporate tax deadlines, plus an .ics for your calendar
   npx ${KIT_NAME} checklist [period]           legal tax-saving checks with 국세청 / 법령 sources (not tax advice)
+  npx ${KIT_NAME} savings <period>             증빙 없는 돈 (expenses without proof) + programs checked on your numbers, as questions
+  npx ${KIT_NAME} law [year]                   the tax rules in use, each with its official source and the day it was checked
+  npx ${KIT_NAME} law update [year]            what to re-read on 국세청 / 법령 / 재정경제부 pages, and where to write the proposal
+  npx ${KIT_NAME} law diff <file>              what a proposal would change, with sources and dates
+  npx ${KIT_NAME} law apply <file> --ok        write it into your workspace rules, only after the person said OK
+  npx ${KIT_NAME} stage <period> --open        the month as 7 full-screen scenes (keys 0–6, A plays them all)
   npx ${KIT_NAME} package <period> --entity <id>   folder + zip for your tax accountant. It never sends it
   npx ${KIT_NAME} export <period>              the month as a Beancount / hledger journal (--format beancount|hledger)
   npx ${KIT_NAME} scan <folder>                look for full card numbers and resident numbers before you share a folder
@@ -110,6 +117,7 @@ async function main() {
       const {importInbox} = await import('../lib/ingest.mjs');
       const r = importInbox(ws, {kind: opt('kind'), direction: opt('direction'), year: opt('year') ? +opt('year') : undefined});
       for (const f of r.files) log(`  ${String(f.rows).padStart(4)}  ${f.kind ? dimmed(f.kind.padEnd(13)) : ''.padEnd(13)} ${f.file}${f.note ? dimmed('  ' + f.note) : ''}`);
+      for (const x of r.formats) log(dimmed(`  형식  ${x.file}: ${x.format} · ${x.layout}${x.evidence ? ' (' + x.evidence + ')' : ''}`));
       for (const n of r.notes) log(`  ${dimmed('NOTE')} ${n}`);
       log('');
       log(`  ${gold(String(r.added))} rows added${r.replaced ? `, ${r.replaced} changed file(s) re-read` : ''}${r.skippedFiles ? dimmed(`, ${r.skippedFiles} unchanged file(s) skipped`) : ''}${r.removed ? `, ${r.removed} rows of removed files dropped` : ''}. Ledger: ${r.total} rows.`);
@@ -238,7 +246,10 @@ async function main() {
       log('');
       log(`  ${gold('Demo done')} 가상 예시 데이터 (개인사업자 하나, 법인 하나, 2026년 10월). Open these:`);
       log(`  한눈에      ${shown(r.close.html)}`);
-      log(`  비용표      ${shown(r.close.xlsx)}`);
+      log(`  무대        ${shown(r.stage.file)}` + dimmed('  (장면 7개, 키 0–6 · 촬영용)'));
+      log(`  비용표      ${shown(r.close.xlsx)}` + dimmed('  검정 화면용'));
+      log(`  인쇄용      ${shown(r.close.xlsxPrint)}` + dimmed('  흰 바탕, 세무사님께'));
+      log(`  증빙 없는 돈     ${shown(r.close.savingsMd)}`);
       for (const p of r.pkgs) log(`  세무사 전달 ${shown(p.dir)}`);
       log(`  신고 일정   ${shown(r.ics)}`);
       log('');
@@ -264,6 +275,103 @@ async function main() {
         log(dimmed('  agents  Ego Lite: at step 2 call task.handOff() and end the round; after "됐어요", resume the same space (task.userPage()).'));
       }
       if (!pos[1]) log(dimmed(`\n  다른 사이트도 순서는 같아요: ${Object.keys(SITES).slice(1).map((k) => 'handoff ' + k).join(' · ')}`));
+      return;
+    }
+    case 'sources': {
+      hello();
+      const {DATA_ROUTES, DATA_LIMITS} = await import('../lib/guides.mjs');
+      DATA_ROUTES.forEach((r, i) => log(`  ${gold(String(i + 1) + '  ' + r.name)}  ${r.what}\n     ${r.how}\n     ${dimmed(r.note)}\n`));
+      for (const l of DATA_LIMITS) log(dimmed(`  - ${l}`));
+      return;
+    }
+    case 'savings': {
+      hello();
+      const ws = workspace();
+      if (!pos[1]) throw new Error('Which period? e.g. savings 2026-10');
+      const {close} = await import('../lib/report.mjs');
+      const {won} = await import('../lib/parse.mjs');
+      const {SAVINGS_DISCLAIMER, STATUS_KO} = await import('../lib/savings.mjs');
+      const c = close(ws, pos[1], {entity: opt('entity'), today: today()});
+      const sv = c.savings;
+      log(dimmed('  ' + SAVINGS_DISCLAIMER));
+      log('');
+      log(`  ${gold('증빙 없는 돈')}  증빙이 없어서 비용으로 못 넣을 수도 있는 돈  ${gold(won(sv.total) + '원')} (${sv.count}건)`);
+      for (const m of sv.missed.filter((x) => x.count)) for (const x of m.rows) log(`     ${m.entityName}  ${x.date}  ${x.desc}  ${won(x.amount)}원  ${dimmed(x.why)}`);
+      log('');
+      log(`  ${gold('내 숫자로 본 제도')}`);
+      for (const p of sv.programs) { log(`     [${STATUS_KO[p.status]}] ${p.entityName} · ${p.title}`); log(dimmed(`        세무사님께: ${p.question}`)); log(dimmed(`        근거: ${p.sources.map((s) => s.url).join('  ')}`)); }
+      log('');
+      log(`  전체  ${shown(c.savingsMd)}`);
+      return;
+    }
+    case 'law': {
+      hello();
+      const law = await import('../lib/law.mjs');
+      let ws = null; try { ws = workspace(); } catch {}
+      const sub = pos[1] && !/^\d{4}$/.test(pos[1]) ? pos[1] : 'show';
+      const year = +(/^\d{4}$/.test(pos[1] || '') ? pos[1] : /^\d{4}$/.test(pos[2] || '') ? pos[2] : new Date().getFullYear());
+      if (sub === 'show') {
+        const r = law.loadRules(year, {ws});
+        log(`  세법 파일 ${gold(r.file)}  ${dimmed('공식 페이지에서 확인한 날 ' + r.checked)}`);
+        log('');
+        for (const x of r.rules) { log(`  ${gold(x.title)}${x.verified ? '' : '  (확인 안 됨)'}`); log(`     ${x.value}`); log(dimmed(`     ${x.law || ''}  ${x.sources.map((s) => s.url).join('  ')}`)); }
+        log('');
+        for (const c of r.changes || []) log(`  ${c.applies === false ? dimmed('정부안') : gold('바뀜')}  ${c.title}: ${c.before} → ${c.after}${c.effective ? '  (' + c.effective + '부터)' : ''}  ${dimmed(c.sources.map((s) => s.url).join(' '))}`);
+        if ((r.unverified || []).length) { log(''); log('  아직 확인 못 한 것 (쓰지 않아요)'); for (const u of r.unverified) log(dimmed(`     - ${u}`)); }
+        log('');
+        log(dimmed('  세법이 바뀌면: law update → 공식 페이지만 읽고 제안 파일 → law diff → 사장님 OK → law apply --ok'));
+        return;
+      }
+      if (sub === 'update') {
+        const pl = law.updatePlan(year, {ws});
+        log(`  ${gold(year + '년 세법 다시 확인하기')}  지금 쓰는 파일 ${pl.current} (확인 ${pl.checked})`);
+        log('');
+        log('  읽어도 되는 곳 (이 밖의 블로그, 뉴스, AI 답변은 출처로 쓰지 않아요)');
+        for (const s of pl.sources) log(`     ${s.name}  ${dimmed(s.url)}`);
+        log('');
+        log(`  다시 읽을 규칙 ${pl.recheck.length}개`);
+        for (const r of pl.recheck) log(dimmed(`     ${r.id.padEnd(22)} ${r.title}`));
+        log('');
+        log(`  1  바뀐 것만 ${gold(pl.proposal)} 에 적어요. 규칙마다 sources (공식 주소), checked (확인한 날), quote (짧은 원문)`);
+        log(`  2  ${gold('law diff ' + pl.proposal)} 로 사장님께 보여 드려요`);
+        log(`  3  사장님이 OK 하면 ${gold('law apply ' + pl.proposal + ' --ok')}. OK 없이는 적용하지 않아요`);
+        return;
+      }
+      if (sub === 'diff' || sub === 'apply') {
+        const f = pos[2] && !/^\d{4}$/.test(pos[2]) ? pos[2] : null;
+        if (!f) throw new Error(`Which proposal file? e.g. law ${sub} rules/proposed-${year}.json`);
+        const prop = JSON.parse(fs.readFileSync(path.resolve(f), 'utf8'));
+        const show = (d) => {
+          if (!d.length) { log('  바뀌는 게 없어요.'); return; }
+          for (const x of d) {
+            log(`  ${x.type === 'new' ? gold('새 규칙') : x.type === 'news' ? gold('소식') : gold('바뀜')}  ${x.title}`);
+            if (x.before !== undefined) log(dimmed(`     전: ${typeof x.before === 'string' ? x.before : JSON.stringify(x.before)}`));
+            log(`     후: ${typeof x.after === 'string' ? x.after : JSON.stringify(x.after)}${x.effective ? '  (' + x.effective + '부터)' : ''}`);
+            log(dimmed(`     출처: ${x.sources.map((s) => s.url).join('  ')}  · 확인 ${x.checked || '?'}`));
+            for (const pr of x.problems) log(`     FIX  ${pr}`);
+          }
+        };
+        if (sub === 'diff') { const d = law.diffRules(law.loadRules(prop.year || year, {ws}), prop); show(d); if (d.some((x) => x.problems.length)) process.exitCode = 2; return; }
+        const r = law.applyRules(ws, prop, {ok: flag('ok')});
+        show(r.diff);
+        log('');
+        if (r.applied) log(`  ${gold('적용했어요')}  ${shown(r.file)}`);
+        else if (r.reason === 'problems') { log('  적용 안 했어요: 공식 출처나 확인 날짜가 빠진 항목이 있어요.'); process.exitCode = 2; }
+        else log(`  적용 안 했어요. 사장님이 위 내용을 보고 OK 하면 ${gold('--ok')} 를 붙여서 다시 실행해요.`);
+        return;
+      }
+      throw new Error('law [year] | law update [year] | law diff <file> | law apply <file> --ok');
+    }
+    case 'stage': {
+      hello();
+      const ws = workspace();
+      if (!pos[1]) throw new Error('Which period? e.g. stage 2026-10');
+      const {close} = await import('../lib/report.mjs');
+      close(ws, pos[1], {today: today()});
+      const {buildStage} = await import('../lib/stage.mjs');
+      const s = buildStage(ws, pos[1], {today: today(), character: opt('character', 'songsang')});
+      log(`  무대  ${shown(s.file)}` + dimmed('  키 0–6 장면, A 자동 재생, F 전체 화면'));
+      if (flag('open')) await openFile(s.file);
       return;
     }
     case 'selfcheck': {

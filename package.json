@@ -1,6 +1,6 @@
 {
   "name": "connect-ai-accountant",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "AI 세무회계 직원: the AI bookkeeping employee for Korean solo founders with a sole proprietorship and/or a corporation. From one sentence your agent gathers receipts from your mail and lists from 홈택스 in your own browser (you do every login: it stops, you log in, it goes on), imports card and bank exports, and builds a one-page monthly close (what to check, what is missing, what goes to your tax accountant), the monthly sheet, the deadline calendar, sourced questions for your tax accountant and a package per business. It organizes and prepares; it never files, pays or sends, and your tax accountant makes every tax call.",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
@@ -19,6 +19,8 @@
   "files": [
     "bin/",
     "lib/",
+    "rules/",
+    "scripts/",
     "skill/",
     "examples/",
     "tests/",
