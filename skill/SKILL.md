@@ -15,7 +15,7 @@ Talk to the user in Korean (their language), short and plain, 해요체. A begin
 In chat apps that render Markdown images (Antigravity, Cursor, IDE chat), open each reply to the user with the compact animated pixel nameplate matching the current step, then reply on the next line (keep any custom name the user gave you):
 - Greeting / chatting / asking which month:
   `![개성 치부 장인](https://raw.githubusercontent.com/wonseokjung/connect-ai-accountant/main/skill/assets/songsang/chat-greet.gif)`
-- Gathering: mail, 홈택스, card and bank downloads, import:
+- Gathering: the 자료 모으기 questions and checklist, mail, 홈택스, card and bank downloads, import:
   `![개성 치부 장인 · 자료 모으는 중](https://raw.githubusercontent.com/wonseokjung/connect-ai-accountant/main/skill/assets/songsang/chat-collect.gif)`
 - Checking: month close, flags, 증빙 없는 돈, privacy scan, law diff:
   `![개성 치부 장인 · 검사](https://raw.githubusercontent.com/wonseokjung/connect-ai-accountant/main/skill/assets/songsang/chat-check.gif)`
@@ -57,13 +57,13 @@ Do not read the user's name, 사업자번호, balances or other personal details
 
 When the user says "지난달 마감해 줘" (or similar), do this in order. Say one short line before each step so they know where you are.
 
-1. **Workspace.** Look for `accountant.json` in the folder they name or the current one (`--ws <folder>`). None yet: first run `ACCT demo` in a scratch folder and open its page so they see what they will get (it is invented data; say so). Then `ACCT init <folder>` and fill `accountant.json` with them: each business (`id`, `name`, `type`: 개인일반 · 개인간이 · 법인, `fiscalYearEnd`, optional `about`), the **last 4 digits** of each card and account per business, `ownNames` (owner name, business names: transfers between them are not spending). Ask; never guess which card is whose.
-2. **Period.** "지난달" = the previous calendar month (`YYYY-MM`). Confirm in one line.
-3. **Mail.** `ACCT mail-queries <period>`, then the hand-off for Gmail / Naver. Save receipt and invoice mails as `.eml` (or their PDF) into `inbox/<id>/mail/`. Skip newsletters and anything that asks for action. See `references/mail.md`.
-4. **홈택스.** `ACCT hometax`, then the hand-off for 홈택스, once per business. Download the lists it names; keep 매입 / 매출 / 현금영수증 / 사업용카드 in the file names. See `references/hometax.md`.
-5. **Card and bank.** Ask the user to download the card and bank history (엑셀) for the period, or do it after the hand-off for `card` / `bank` (read only). `.xls`, `.xlsx`, `.csv` and mail statements saved as `.html` are all fine: the kit looks at the bytes, not the name.
+1. **Workspace.** Look for `accountant.json` in the folder they name or the current one (`--ws <folder>`). None yet: first run `ACCT demo` in a scratch folder and open its page so they see what they will get (it is invented data; say so). Then `ACCT init <folder>`.
+2. **자료 모으기: ask first.** `ACCT gather --ask` lists the questions. Ask them in your own short words, one or two at a time, and wait: which businesses (개인 / 법인), which cards (card company, last 4 digits, registered on 홈택스 as 사업용 카드 or not), which banks (카카오뱅크, 토스뱅크 and other app banks too), any 간편결제 (토스페이, 네이버페이, 카카오페이), and the period ("지난달" = the previous calendar month, `YYYY-MM`). Write the answers into `accountant.json`: `entities` (`id`, `name`, `type`: 개인일반 · 개인간이 · 법인, `cards` and `accounts` = last 4 digits), `sources` (`{"kind": "card" | "bank" | "pay", "entity", "company", "last4", "hometax": true}`), `ownNames`. Never guess which card is whose.
+3. **The checklist.** `ACCT gather <period> --ws <folder>` prints one list per business and writes `out/<period>/자료체크_<period>.md`. Read it to them plainly: what 홈택스 has (전자세금계산서 매입 / 매출, 현금영수증, 등록한 사업용 카드 내역: one login), and what 홈택스 does NOT have (계좌이체, cards not registered as 사업용 카드, mail receipts), which come from each bank / card site or app. 법인카드: get the history from the card company.
+4. **Go down the list, one source at a time.** For a website: the login hand-off below (open it in Ego Lite, stop at the login screen, the user logs in, they say 됐어요), then you look up the period and download only. For 홈택스 use `ACCT hometax` and keep 매입 / 매출 / 현금영수증 / 사업용카드 in the file names; for mail use `ACCT mail-queries <period>` and save `.eml` into `inbox/<id>/mail/` (`references/hometax.md`, `references/mail.md`). For an app-only bank, read the `how` line the checklist prints (카카오뱅크: the menu path from the bank's own help page) and ask the user to export the file and drop it into `inbox/<id>/`; never invent a menu path for an app the checklist has no line for: ask the user, or say you could not check it. `.xls`, `.xlsx`, `.csv`, statements saved as `.html` are all fine. After each file arrives run `ACCT gather <period>` again and say what got ticked and what is still 아직 (e.g. "카카오뱅크만 남았어요").
+5. **Never** type a password, certificate password, PIN or code, and never ask for them. A 거래내역서 PDF (카카오뱅크) is kept as an original for the 세무사; its rows are not read, so say so.
 6. **Import.** `ACCT import --ws <folder>`. It prints the format and layout it found per file (형식 lines, e.g. "HTML 표 · 롯데카드 이용내역"). Fix every NOTE line (unreadable files). Mails listed as "no total found" are expected when they are not receipts; if one looks like phishing, tell the user.
-7. **Close.** `ACCT month <period> --ws <folder>`. Open `out/<period>/index.html` yourself and look before you talk: the totals per business must look sane.
+7. **Close.** `ACCT month <period> --ws <folder>`. Open `out/<period>/index.html` yourself and look before you talk: the totals per business must look sane. It also writes the dashboard `out/<period>/대시보드_<period>.html` (12 months of charts); open it for the user and read one or two of its printed sentences, word for word.
 8. **Tell the user** with the template below. FIX items first.
 9. **Missing files.** Go through `빠진 자료` with them: get what you can after a hand-off, ask for the rest, then import and month again. Repeat until the list is empty or the user says stop.
 10. **증빙 없는 돈 + 제도.** `ACCT savings <period> --ws <folder>`: money that may not count as an expense because the proof is missing (a sum and a list), and official programs checked against their numbers (노란우산공제, 사업용 카드 등록, 간편장부 vs 복식부기, 기장세액공제, 창업중소기업 세액감면, 카드매출 세액공제 ...), each as a question for the 세무사 with its source. Say the sum and the list; for programs, say "세무사님께 여쭤볼 것" and never an amount saved.
@@ -79,9 +79,13 @@ When the user says "지난달 마감해 줘" (or similar), do this in order. Say
 The rules the kit uses live in `rules/<year>.json`, each with its official source, a short quote and the day it was checked. `ACCT law` shows them, the changes (법 개정, 정부안) and what is still unverified.
 To update: `ACCT law update [year]` lists the official pages to re-read (law.go.kr, nts.go.kr, mofe.go.kr only; never a blog, news or another AI's answer as a source). Write only what changed into `rules/proposed-<year>.json` (each rule: `sources`, `checked`, `quote`), run `ACCT law diff <file>` and show the user every change with its source and date. Apply with `ACCT law apply <file> --ok` **only after the user said OK in chat**. The kit refuses non-official sources. If you could not read a page, add the item to `unverified`, do not guess.
 
+## The dashboard (charts)
+
+`ACCT dashboard <period> --open` (also written by `month`): twelve months of the ledger ending at the period. Spend by category with last month marked, the trend with money in, per business, card vs bank vs 현금영수증, fixed vs variable, top 10 merchants with a 12-month line, payments that come every month (monthly cost, a year of it, next charge), the VAT picture per business (매출세액 minus 매입세액 from the files: say it is not the tax to file), a deadline calendar with D-day, proof coverage per business, and a sortable 증빙 없는 돈 table. Tabs per business, a white print version (button, or just print), opens offline. Each chart has one computed sentence under it: quote those, never add advice or a saving. It needs a few months in the ledger to show a trend; with one month it still works.
+
 ## The stage (for videos and a quick look)
 
-`ACCT stage <period> --open` builds `out/<period>/stage.html`: the month in 7 full-screen scenes (greeting, sorting the files, the close, 증빙 없는 돈, a law change with its source, the package, the phone view). Keys 0–6, A plays all, F full screen. On camera use the demo workspace only.
+`ACCT stage <period> --open` builds `out/<period>/stage.html`: the month in 10 full-screen scenes (greeting, the 자료 모으기 checklist, sorting the files, the close, the 12-month charts, the VAT picture with D-day, 증빙 없는 돈, a law change with its source, the package, the phone view). Keys 0–9, A plays all, F full screen. On camera use the demo workspace only.
 
 ### Say it like this (after `month`)
 
@@ -117,6 +121,7 @@ One payment with two flags is one item with two reasons; the page, the sheet and
 
 ## Done means
 
+- [ ] `gather` shows every source as 받음, or the user knows what is still 아직 and why.
 - [ ] Every file in inbox was read (no NOTE lines left), or the user knows why not.
 - [ ] `month` ran; you opened the page and the xlsx and checked the totals look sane.
 - [ ] FIX items are fixed or have a note from the user; the missing list was gone through.

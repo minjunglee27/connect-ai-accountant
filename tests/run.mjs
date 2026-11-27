@@ -129,7 +129,8 @@ test('demo: the whole month on invented data, every flag where it should be', ()
   const r = cli('demo', '--out', out, '--today', '2026-11-05');
   assert.equal(r.status, 0, r.stderr + r.stdout);
   const ledger = JSON.parse(fs.readFileSync(path.join(out, 'ledger', 'records.json'), 'utf8'));
-  assert.equal(ledger.records.length, 45);
+  assert.equal(ledger.records.length, 303); // 45 in 2026-10 + 11 earlier months for the dashboard
+  assert.equal(ledger.records.filter((x) => String(x.date).startsWith('2026-10')).length + ledger.records.filter((x) => !x.date).length, 45);
   const m = cli('month', '2026-10', '--ws', out, '--today', '2026-11-05');
   assert.equal(m.status, 0, m.stderr);
   for (const w of ['결제대행사 이름만', '같은 금액이 두 사업체', '증빙(세금계산서', '해외 결제인데 인보이스가 없어요', '설정에 없는 카드', '32,000원 차이', '영수증은 있는데', '확인할 것 9건 (고칠 것 4 · 볼 것 5)']) assert.ok(m.stdout.includes(w), w);
@@ -490,4 +491,80 @@ test('savings: money without proof is summed, programs are questions with source
   const md = fs.readFileSync(path.join(out, 'out', '2026-10', '증빙없는돈_세무사질문_2026-10.md'), 'utf8');
   assert.match(md, /세무사님이 정해요/);
   assert.ok(fs.existsSync(path.join(out, 'out', '2026-10', 'stage.html')));
+});
+
+test('gather: questions first, a checklist per business, 홈택스 vs card / bank, ticks what arrived; a bank statement PDF is kept, not read as a receipt', async () => {
+  const {GATHER_QUESTIONS, gatherPlan} = await import('../lib/gather.mjs');
+  assert.deepEqual(GATHER_QUESTIONS.map((q) => q.id), ['entities', 'cards', 'banks', 'pay', 'period']);
+  const out = tmp('gather');
+  cli('demo', '--out', out, '--today', '2026-11-05');
+  let g = gatherPlan(out, '2026-10');
+  const kakao = g.items.find((x) => x.what === '카카오뱅크');
+  assert.equal(kakao.status, 'todo');
+  assert.equal(kakao.hometax, false);
+  assert.match(kakao.how, /\[고객센터\] → \[증명서 발급\] → \[거래내역서\]/);
+  assert.ok(g.items.filter((x) => x.group === '홈택스').every((x) => x.hometax));
+  assert.ok(g.items.some((x) => x.group === '카드사' && x.status === 'done' && /\*\*\*\*5678/.test(x.what)));
+  assert.equal(g.items.find((x) => x.entity === 'lab' && x.what === '현금영수증 매입').status, 'todo');
+  const before = g.done;
+  // the owner drops the app statement in: it is kept as an original and the checklist ticks it
+  const lines = ['카카오뱅크 거래내역서', ...Array.from({length: 6}, (_, i) => `2026.10.0${i + 1} 12:00 이체 샘플상회 10,000 990,000`)].join('\n');
+  fs.writeFileSync(path.join(out, 'inbox', 'studio', '카카오뱅크_거래내역서_2026-10.txt'), lines);
+  const r = cli('import', '--ws', out);
+  assert.match(r.stdout, /은행 거래내역서\(PDF\)예요/);
+  const led = JSON.parse(fs.readFileSync(path.join(out, 'ledger', 'records.json'), 'utf8'));
+  assert.equal(led.records.filter((x) => String(x.source?.file).includes('카카오뱅크')).length, 0);
+  g = gatherPlan(out, '2026-10');
+  assert.equal(g.items.find((x) => x.what === '카카오뱅크').status, 'done');
+  assert.equal(g.done, before + 1);
+  const c = cli('gather', '2026-10', '--ws', out);
+  assert.match(c.stdout, /받음 \d+ \/ \d+/);
+  assert.ok(fs.existsSync(path.join(out, 'out', '2026-10', '자료체크_2026-10.md')));
+  const {validateConfig} = await import('../lib/workspace.mjs');
+  assert.ok(validateConfig({entities: [{id: 'a', type: '법인'}], sources: [{kind: 'card', entity: 'a', last4: '1234-5678-9012-3456'}]}).length);
+});
+
+test('dashboard: 12 months, categories, subscriptions, VAT picture, coverage, readings that only describe; offline page with a print version', async () => {
+  const {dashboardData, categoryOf, recurring, josa, monthsBack} = await import('../lib/dashboard.mjs');
+  assert.deepEqual(monthsBack('2026-02', 3), ['2025-12', '2026-01', '2026-02']);
+  assert.equal(categoryOf({account_suggest: '지급수수료(소프트웨어·구독)'}), '소프트웨어·구독');
+  assert.equal(categoryOf({kind: 'bank'}), '계좌이체 (분류 전)');
+  assert.equal(josa('외주', '이', '가'), '외주가');
+  assert.equal(josa('임차료', '이', '가'), '임차료가');
+  assert.equal(josa('광고비', '은', '는'), '광고비는');
+  assert.equal(josa('식당', '이', '가'), '식당이');
+  // recurring: same amount every month for 3+ of the last 6 months; a changing amount is not a subscription
+  const months = monthsBack('2026-10', 12);
+  const row = (m, desc, amount) => ({month: m, date: m + '-05', desc, amount, entity: 'a', entityName: 'A', method: '카드', cat: 'x'});
+  const rows = [...months.slice(-6).map((m) => row(m, 'TOOL INC', 20000)), ...months.slice(-6).map((m, i) => row(m, '주유소', 30000 + i * 9000))];
+  const subs = recurring(rows, months, {today: '2026-11-01'});
+  assert.deepEqual(subs.map((s) => s.name), ['TOOL INC']);
+  assert.equal(subs[0].next, '2026-11-05');
+  assert.equal(subs[0].dday, 4);
+
+  const out = tmp('dash');
+  cli('demo', '--out', out, '--today', '2026-11-05');
+  const D = dashboardData(out, '2026-10', {today: '2026-11-05'});
+  assert.deepEqual(Object.keys(D.scopes), ['all', 'studio', 'lab']);
+  const A = D.scopes.all;
+  assert.equal(A.months.length, 12);
+  assert.equal(A.months[0], '2025-11');
+  assert.ok(A.monthly.every((m) => m.total > 0), 'every month has spending in the sample');
+  assert.equal(Math.round(A.cats.reduce((n, x) => n + x.amount, 0)), Math.round(A.kpi.total));
+  assert.equal(Math.round(D.scopes.studio.kpi.total + D.scopes.lab.kpi.total), Math.round(A.kpi.total));
+  assert.ok(A.subs.some((s) => s.name === 'CLOUDNOTE INC' && s.foreign) && A.subs.some((s) => s.name === '사무실 임대료'));
+  assert.ok(!A.subs.some((s) => /GS칼텍스|스타벅스/.test(s.name)), 'changing amounts are not subscriptions');
+  for (const v of A.vat) assert.equal(v.net, v.sales - v.invoices - v.cardCash);
+  assert.match(A.vat.find((v) => v.entity === 'lab').period, /4분기 \(10월 자료\)/);
+  assert.ok(A.coverage.every((c) => c.pct >= 0 && c.pct <= 100));
+  assert.equal(A.kpi.missedCount, 4);
+  assert.match(A.read.cat, /^이번 달은 외주 항목이 2,200,000원\(45\.7%\)으로 가장 커요\. 외주는 지난달보다 850,000원 늘었어요/);
+  assert.match(A.read.trend, /지난달보다 [\d,]+원\([\d.]+%\) 늘었어요/);
+  for (const r of Object.values(A.read).flat()) assert.doesNotMatch(r, /하세요|줄이|아끼|절세|절약/);
+  const page = fs.readFileSync(path.join(out, 'out', '2026-10', '대시보드_2026-10.html'), 'utf8');
+  assert.ok(!/<script[^>]+src=/i.test(page) && page.includes('인쇄용 밝게') && page.includes('@media print') && page.includes('가상 예시 데이터'));
+  assert.ok(fs.readFileSync(path.join(out, 'out', '2026-10', 'index.html'), 'utf8').includes('대시보드_2026-10.html'));
+  const r = cli('dashboard', '2026-10', '--ws', out, '--today', '2026-11-05');
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /매달 나가는 결제 7개/);
 });

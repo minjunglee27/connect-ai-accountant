@@ -13,6 +13,11 @@
   "fx": {"USD": 1400},
   "rules": [{"account": "소모품비", "words": ["가게 이름"]}],
   "holidays": ["2027-02-08"],
+  "sources": [
+    {"kind": "card", "entity": "studio", "company": "KB국민카드", "last4": "5678", "hometax": true},
+    {"kind": "bank", "entity": "studio", "company": "카카오뱅크", "last4": "1122"},
+    {"kind": "pay", "entity": "studio", "company": "토스페이"}
+  ],
   "profile": {"studio": {"industryGroup": "다", "lastYearRevenue": 62000000, "books": "간편장부", "yellowUmbrella": false, "cardSales": true, "bizCardsRegistered": true, "startedOn": "2024-03-04", "region": "수도권", "youthFounder": true}}
 }
 ```
@@ -26,6 +31,7 @@
 - `fx`: only used when a card row has no foreign amount column; matches made with it are marked FX_ESTIMATE.
 - `rules`: your own first guess at the account for a merchant word. Checked before the built-in list.
 - `holidays`: lunar holidays and substitute holidays for the calendar (the kit knows only the fixed solar ones).
+- `sources`: what you use, for the 자료 모으기 checklist (`gather`). `kind` card · bank · pay, `entity` (business id), `company`, `last4` (4 digits only), `hometax: true` for a card registered on 홈택스 as 사업용 카드. Cards and accounts listed under `entities` but not here still show up, without a company name.
 - `profile` (optional, per business id): what `savings` needs to check programs against your numbers. `industryGroup` 가 · 나 · 다 (업종 구분, for 간편장부 / 성실신고 thresholds), `lastYearRevenue`, `books` 간편장부 · 복식부기, `yellowUmbrella` (노란우산공제 가입), `cardSales` (카드·현금영수증 매출이 있어요), `bizCardsRegistered`, `startedOn`, `region`, `youthFounder`. Leave a field `null` if you don't know: the program then says 정보가 더 필요해요.
 - Which business a row belongs to: the `inbox/<id>/` folder it is in, else the card / account last 4 digits, else the entity with `"default": true`.
 
@@ -36,7 +42,9 @@
 | `out/<period>/비용표_<period>.xlsx` | 요약 · 지출 · 수입 · 증빙 · 확인필요 · 파일 sheets, black × gold for the screen |
 | `out/<period>/비용표_<period>_인쇄용.xlsx` | the same sheets on white, landscape, header row repeated: for printing and for the 세무사 |
 | `out/<period>/증빙없는돈_세무사질문_<period>.md` | 증빙 없는 돈 (no proof yet), programs checked on your numbers as questions, 세법 소식, all with sources |
-| `out/<period>/stage.html` | 7 full-screen scenes of the month (keys 0–6, A, F) |
+| `out/<period>/자료체크_<period>.md` | the 자료 모으기 checklist: per business, 홈택스 / 카드사 / 은행 / 간편결제 / 메일, where each comes from, how to get it, 받음 or 아직 |
+| `out/<period>/대시보드_<period>.html` | the dashboard: 12 months of charts (category, trend, per business, card / bank / 현금영수증, fixed vs variable, top merchants, monthly payments, VAT picture, D-day calendar, proof coverage, 증빙 없는 돈). Tabs per business, a white print version, works offline (Apache ECharts inline). Written by `month` and `dashboard` |
+| `out/<period>/stage.html` | 10 full-screen scenes of the month (keys 0–9, A, F) |
 | `out/<period>/지출_<period>.csv` | the 지출 sheet as CSV |
 | `out/<period>/빠진자료_<period>.md` | missing files, why, where to get them, where to put them |
 | `out/<period>/절세점검_<period>.md` | the checklist with sources |

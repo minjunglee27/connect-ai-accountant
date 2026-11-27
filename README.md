@@ -20,6 +20,11 @@ Paste that line into your agent's chat (Claude Code, Codex, Antigravity, Cursor)
 <p align="center"><img src="docs/shots/desk_top.jpg" width="100%" alt="The monthly close page on invented sample data"></p>
 <p align="center"><sub>The one-page monthly close on invented sample data: a sole proprietorship and a corporation, one month. The three tiles on top: what to check, what is missing, what goes to your tax accountant.</sub></p>
 
+<p align="center"><img src="docs/shots/dashboard.jpg" width="100%" alt="The 12-month bookkeeping dashboard"></p>
+<p align="center"><sub>The dashboard (invented data, 12 months): the trend, categories, per business, card vs bank vs cash, fixed vs variable, top merchants, payments that come every month, the VAT picture, deadlines with D-day, spending without proof. Every chart has one plain reading under it.</sub></p>
+<p align="center"><img src="docs/shots/dashboard_print.jpg" width="100%" alt="The light print version"></p>
+<p align="center"><sub>One button (or just printing) switches it to a white print version.</sub></p>
+
 <p align="center"><img src="docs/shots/stage_proof.jpg" width="49%" alt="Spending without proof, summed"> <img src="docs/shots/stage_law.jpg" width="49%" alt="A tax law change with its official source"></p>
 <p align="center"><sub>From the stage view (invented data): spending with no proof yet, and a law change shown with its official source, applied only after your OK.</sub></p>
 
@@ -27,10 +32,12 @@ Paste that line into your agent's chat (Claude Code, Codex, Antigravity, Cursor)
 
 | | |
 |---|---|
+| **Gathering (자료 모으기)** | It asks first: your businesses, cards (registered on 홈택스 as 사업용 카드 or not), banks (app banks like 카카오뱅크 too), easy-pay apps. Then a checklist per business that says what 홈택스 has and what it does not (bank transfers, unregistered cards), and ticks each source as the file arrives |
 | **Mail** | Searches Gmail / Naver Mail for receipts and invoices, saves them, reads the total, date and seller (English and Korean, PDFs and photos too) |
 | **홈택스** | Opens it in your logged-in browser and downloads the 세금계산서, 현금영수증 and 사업용카드 lists. You log in; it only looks and downloads |
 | **Card and bank** | Reads the files your card company and bank give you: .xls (real old Excel, or HTML in disguise), .xlsx, CSV, mail statements saved as .html, EUC-KR too. Knows the KB, 현대, 롯데, 하나, IBK, 토스뱅크, 우리은행-style, 뱅크샐러드 and 홈택스 layouts and says which one it found |
 | **One-page close** | Per business: money out, money in, and the three lists: what to check, what is missing, what goes to the tax accountant |
+| **Dashboard** | Twelve months of your books as charts: spend by category (with last month marked), the month-over-month trend with money in, per business, card vs bank vs 현금영수증, top 10 merchants with a 12-month line each, payments that come every month (monthly cost, a year of it, next charge), fixed vs variable, the VAT picture from your files (매출세액 minus 매입세액), a deadline calendar with D-day, how much of the spend has a paper per business, and a sortable 증빙 없는 돈 table. Every chart has one computed sentence under it. Opens offline; a white print version is one click |
 | **Monthly sheet** | One xlsx per month: summary, spending, income, evidence, what to check, files. Black and gold for the screen, plus a white print copy for your tax accountant |
 | **Matching** | Receipt to card charge (foreign ones by the dollar amount), 세금계산서 to bank transfer |
 | **What to check** | Foreign charges without an invoice, payment-gateway names (the real shop is hidden), transfers without evidence, cards not in your settings, the same amount in both of your businesses |
@@ -38,7 +45,7 @@ Paste that line into your agent's chat (Claude Code, Codex, Antigravity, Cursor)
 | **증빙 없는 돈 (spending without proof)** | Spending with no proof yet, summed and listed, because without proof it may not count as an expense. Then the official programs checked against your own numbers (노란우산공제, 사업용 카드 등록, 간편장부 vs 복식부기, 기장세액공제, 창업중소기업 세액감면, 카드매출 세액공제), each as a question for your tax accountant with its source. It never says how much you will save |
 | **Tax law, kept current** | The rules live in one file per year, each with its official source, a short quote and the day it was checked. `law update` re-reads only law.go.kr, nts.go.kr and the finance ministry, shows what changed with links and dates, and applies it only after you say OK |
 | **Calendar** | VAT, income tax and corporate tax deadlines: the dates 국세청 already published, the rest moved past weekends, as an .ics for your calendar |
-| **Stage** | The month as 7 full-screen scenes for a video or a quick look: files sorting themselves, the close, 증빙 없는 돈 counting up, a law change with its source, the package |
+| **Stage** | The month as 10 full-screen scenes for a video or a quick look: the checklist filling up, files sorting themselves, the close, the 12-month charts and the VAT picture drawing in, 증빙 없는 돈 counting up, a law change with its source, the package |
 | **Tax-saving checklist** | Only from 국세청 and the law (law.go.kr), each as a question for your tax accountant. Not tax advice |
 | **Package** | A folder + zip: sheet, renamed receipts, the original exports, questions, missing list. You send it |
 

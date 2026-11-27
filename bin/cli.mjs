@@ -35,9 +35,12 @@ const HELP = `
   npx ${KIT_NAME} hometax                      which lists to download from 홈택스 (you log in yourself)
   npx ${KIT_NAME} handoff <site>               logins are yours: the agent opens the site and stops, you log in, say 됐어요, then it goes on
                                                site: hometax · gmail · naver · card · bank
+  npx ${KIT_NAME} gather <period>              자료 모으기: the checklist per business (홈택스 / card company / bank / mail), ticks what is in inbox/
+  npx ${KIT_NAME} gather --ask                 the questions to ask the owner first (businesses, cards, banks, easy pay, period)
   npx ${KIT_NAME} sources                      where the data comes from: 홈택스, card / bank excel, mail receipts (no login by the AI)
   npx ${KIT_NAME} import                       read everything in inbox/: card, bank, 홈택스 exports, .eml, pdf, photos
   npx ${KIT_NAME} month <period>               the monthly close: 비용표.xlsx, 확인할 것, 빠진 자료, desk page
+  npx ${KIT_NAME} dashboard <period> --open    the analytics page: 12 months of charts, categories, subscriptions, VAT picture, D-day, 증빙 없는 돈
   npx ${KIT_NAME} missing <period>             only the list of files still missing, and where to get each one
   npx ${KIT_NAME} calendar <year>              VAT / income / corporate tax deadlines, plus an .ics for your calendar
   npx ${KIT_NAME} checklist [period]           legal tax-saving checks with 국세청 / 법령 sources (not tax advice)
@@ -46,7 +49,7 @@ const HELP = `
   npx ${KIT_NAME} law update [year]            what to re-read on 국세청 / 법령 / 재정경제부 pages, and where to write the proposal
   npx ${KIT_NAME} law diff <file>              what a proposal would change, with sources and dates
   npx ${KIT_NAME} law apply <file> --ok        write it into your workspace rules, only after the person said OK
-  npx ${KIT_NAME} stage <period> --open        the month as 7 full-screen scenes (keys 0–6, A plays them all)
+  npx ${KIT_NAME} stage <period> --open        the month as 10 full-screen scenes (keys 0–9, A plays them all)
   npx ${KIT_NAME} package <period> --entity <id>   folder + zip for your tax accountant. It never sends it
   npx ${KIT_NAME} export <period>              the month as a Beancount / hledger journal (--format beancount|hledger)
   npx ${KIT_NAME} scan <folder>                look for full card numbers and resident numbers before you share a folder
@@ -89,6 +92,7 @@ function printClose(c) {
   log(`  빠진 자료  ${shown(c.missingMd)}`);
   log(`  점검표     ${shown(c.checklistMd)}`);
   log(`  한눈에     ${shown(c.html)}`);
+  if (c.dashboard) log(`  대시보드   ${shown(c.dashboard)}` + dimmed('  12개월 그래프 · 인쇄용 밝게 버튼'));
 }
 
 async function main() {
@@ -246,7 +250,8 @@ async function main() {
       log('');
       log(`  ${gold('Demo done')} 가상 예시 데이터 (개인사업자 하나, 법인 하나, 2026년 10월). Open these:`);
       log(`  한눈에      ${shown(r.close.html)}`);
-      log(`  무대        ${shown(r.stage.file)}` + dimmed('  (장면 7개, 키 0–6 · 촬영용)'));
+      log(`  대시보드    ${shown(r.close.dashboard)}` + dimmed('  12개월 그래프, 카테고리, 구독, 부가세 그림, D-day'));
+      log(`  무대        ${shown(r.stage.file)}` + dimmed('  (장면 10개, 키 0–9 · 촬영용)'));
       log(`  비용표      ${shown(r.close.xlsx)}` + dimmed('  검정 화면용'));
       log(`  인쇄용      ${shown(r.close.xlsxPrint)}` + dimmed('  흰 바탕, 세무사님께'));
       log(`  증빙 없는 돈     ${shown(r.close.savingsMd)}`);
@@ -275,6 +280,29 @@ async function main() {
         log(dimmed('  agents  Ego Lite: at step 2 call task.handOff() and end the round; after "됐어요", resume the same space (task.userPage()).'));
       }
       if (!pos[1]) log(dimmed(`\n  다른 사이트도 순서는 같아요: ${Object.keys(SITES).slice(1).map((k) => 'handoff ' + k).join(' · ')}`));
+      return;
+    }
+    case 'gather': {
+      hello();
+      const {GATHER_QUESTIONS, writeGather} = await import('../lib/gather.mjs');
+      if (flag('ask') || !pos[1]) {
+        log(`  ${gold('자료 모으기 전에 여쭤볼 것')}  ${dimmed('답은 accountant.json 의 entities, sources 에 적어요 (카드, 계좌는 끝 4자리만)')}`);
+        log('');
+        GATHER_QUESTIONS.forEach((q, i) => log(`  ${gold(String(i + 1))}  ${q.ask}\n     ${dimmed(q.why)}`));
+        if (!pos[1]) log(dimmed(`\n  그다음: gather <기간>   예: gather 2026-10`));
+        return;
+      }
+      const g = writeGather(workspace(), pos[1]);
+      let ent = null;
+      for (const x of g.items) {
+        if (x.entityName !== ent) { log(`\n  ${gold(x.entityName)}`); ent = x.entityName; }
+        const mark = x.status === 'done' ? gold('받음') : x.status === 'info' ? dimmed('확인') : '아직';
+        log(`   ${mark}  ${x.group.padEnd(4)} ${x.what}${x.got ? dimmed('  ' + x.got) : ''}`);
+        if (x.status !== 'done') log(dimmed(`         ${x.from}\n         ${x.how}`));
+      }
+      log('');
+      log(`  받음 ${gold(String(g.done))} / ${g.total}` + (g.todo ? `  ·  아직 ${g.todo}개` : '  ·  다 모였어요. 다음: import, month'));
+      log(`  체크리스트  ${shown(g.file)}`);
       return;
     }
     case 'sources': {
@@ -362,6 +390,19 @@ async function main() {
       }
       throw new Error('law [year] | law update [year] | law diff <file> | law apply <file> --ok');
     }
+    case 'dashboard': {
+      hello();
+      const ws = workspace();
+      if (!pos[1]) throw new Error('Which period? e.g. dashboard 2026-10');
+      const {writeDashboard} = await import('../lib/dashboard.mjs');
+      const d = writeDashboard(ws, pos[1], {today: today()});
+      const a = d.data.scopes.all;
+      log(`  ${d.data.title}  지출 ${a.kpi.total.toLocaleString('en-US')}원 · 매달 나가는 결제 ${a.subs.length}개 · 증빙 없는 돈 ${a.kpi.missedCount}건`);
+      for (const r of [a.read.trend, a.read.cat, a.read.subs, a.read.calendar]) log(dimmed('  ' + r));
+      log(`  대시보드  ${shown(d.file)}` + dimmed('  인쇄용 밝게 버튼, 사업체별 탭'));
+      if (flag('open')) await openFile(d.file);
+      return;
+    }
     case 'stage': {
       hello();
       const ws = workspace();
@@ -370,7 +411,7 @@ async function main() {
       close(ws, pos[1], {today: today()});
       const {buildStage} = await import('../lib/stage.mjs');
       const s = buildStage(ws, pos[1], {today: today(), character: opt('character', 'songsang')});
-      log(`  무대  ${shown(s.file)}` + dimmed('  키 0–6 장면, A 자동 재생, F 전체 화면'));
+      log(`  무대  ${shown(s.file)}` + dimmed('  키 0–9 장면, A 자동 재생, F 전체 화면'));
       if (flag('open')) await openFile(s.file);
       return;
     }

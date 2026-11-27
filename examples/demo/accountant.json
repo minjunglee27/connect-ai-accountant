@@ -47,6 +47,43 @@
       }
     }
   ],
+  "sources": [
+    {
+      "kind": "card",
+      "entity": "studio",
+      "company": "샘플카드",
+      "last4": "5678",
+      "hometax": true
+    },
+    {
+      "kind": "bank",
+      "entity": "studio",
+      "company": "샘플은행",
+      "last4": "1122"
+    },
+    {
+      "kind": "bank",
+      "entity": "studio",
+      "company": "카카오뱅크"
+    },
+    {
+      "kind": "pay",
+      "entity": "studio",
+      "company": "토스페이"
+    },
+    {
+      "kind": "card",
+      "entity": "lab",
+      "company": "샘플카드 법인",
+      "last4": "9012"
+    },
+    {
+      "kind": "bank",
+      "entity": "lab",
+      "company": "샘플은행",
+      "last4": "3344"
+    }
+  ],
   "ownNames": [
     "샘플스튜디오",
     "샘플랩",
@@ -61,6 +98,25 @@
       "account": "소모품비 또는 비품(자산) 확인",
       "words": [
         "샘플마켓"
+      ]
+    },
+    {
+      "account": "임차료",
+      "words": [
+        "테헤란빌딩관리"
+      ]
+    },
+    {
+      "account": "외주용역비 확인",
+      "words": [
+        "디자인랩",
+        "개발 외주"
+      ]
+    },
+    {
+      "account": "인건비·강사료 확인 (원천징수)",
+      "words": [
+        "강사료"
       ]
     }
   ],
