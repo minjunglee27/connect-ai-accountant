@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// connect-ai-accountant: AI 세무회계 직원, the AI bookkeeping employee for a Korean solo founder.
+// connect-ai-accountant: AI 세무회계 에이전트, the AI bookkeeping agent for a Korean solo founder.
 // Gathers receipts, card / bank / 홈택스 exports, builds the monthly sheet, the deadline calendar, a legal tax-saving
 // checklist with official sources, and a package for your tax accountant. It never files, pays or sends anything.
 import fs from 'node:fs';
@@ -23,8 +23,8 @@ const q = (f) => (/^[\w@%+=:,./-]+$/.test(f) ? f : JSON.stringify(f));
 
 function hello() {
   log(banner());
-  log('  ' + gold('AI 세무회계 직원') + '  영수증, 홈택스, 카드, 통장을 모아 월 마감표와 세무사님께 드릴 폴더를 만들어요. 신고, 납부, 전송은 안 해요.');
-  log(dimmed('  Your AI bookkeeping employee. Receipts, 홈택스, card and bank in; a monthly close and a package for your tax accountant out. It never files, pays or sends.'));
+  log('  ' + gold('AI 세무회계 에이전트') + '  영수증, 홈택스, 카드, 통장을 모아 월 마감표와 세무사님께 드릴 폴더를 만들어요. 신고, 납부, 전송은 안 해요.');
+  log(dimmed('  Your AI bookkeeping agent. Receipts, 홈택스, card and bank in; a monthly close and a package for your tax accountant out. It never files, pays or sends.'));
   log('');
 }
 

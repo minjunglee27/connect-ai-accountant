@@ -1,7 +1,7 @@
 {
   "name": "connect-ai-accountant",
   "version": "0.4.0",
-  "description": "AI 세무회계 직원: the AI bookkeeping employee for Korean solo founders with a sole proprietorship and/or a corporation. From one sentence your agent gathers receipts from your mail and lists from 홈택스 in your own browser (you do every login: it stops, you log in, it goes on), imports card and bank exports, and builds a one-page monthly close, a 12-month analytics dashboard (what to check, what is missing, what goes to your tax accountant), the monthly sheet, the deadline calendar, sourced questions for your tax accountant and a package per business. It organizes and prepares; it never files, pays or sends, and your tax accountant makes every tax call.",
+  "description": "AI 세무회계 에이전트: the AI bookkeeping automation agent for Korean solo founders with a sole proprietorship and/or a corporation. From one sentence your agent gathers receipts from your mail and lists from 홈택스 in your own browser (you do every login: it stops, you log in, it goes on), imports card and bank exports, and builds a one-page monthly close, a 12-month analytics dashboard (what to check, what is missing, what goes to your tax accountant), the monthly sheet, the deadline calendar, sourced questions for your tax accountant and a package per business. It organizes and prepares; it never files, pays or sends, and your tax accountant makes every tax call.",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "author": "CONNECT AI LAB",
@@ -30,5 +30,5 @@
     "README.ko.md",
     "LICENSE"
   ],
-  "keywords": ["accounting", "bookkeeping", "tax", "korea", "hometax", "홈택스", "세무", "부가세", "종합소득세", "법인세", "receipts", "invoices", "expense-report", "agent-skill", "claude-code", "codex", "cursor", "antigravity", "connect-ai-browser", "ego-browser"]
+  "keywords": ["accounting", "bookkeeping", "tax", "korea", "hometax", "홈택스", "세무", "부가세", "종합소득세", "법인세", "receipts", "invoices", "expense-report", "agent-skill", "claude-code", "codex", "cursor", "antigravity", "connect-ai-browser", "ego-browser", "ai-agent", "automation-agent"]
 }
