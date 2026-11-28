@@ -7,7 +7,7 @@
 
 # connect-ai-accountant
 
-**AI 세무회계 에이전트: an AI bookkeeping automation agent for Korean solo founders. It collects the receipts in your mail, reads 홈택스 in your own browser, sorts your card and bank history, and hands you one folder for your tax accountant. You only do the logins.**
+**세무회계 AI 에이전트: an AI bookkeeping automation agent for Korean solo founders. It collects the receipts in your mail, reads 홈택스 in your own browser, sorts your card and bank history, and hands you one folder for your tax accountant. You only do the logins.**
 
 It organizes and prepares. Your tax accountant (세무사) makes every tax call, and you do the filing and the sending.
 

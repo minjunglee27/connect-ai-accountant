@@ -1,4 +1,4 @@
-// Renders the 20x20 pixel character of the AI 세무회계 에이전트, 개성 치부 장인: a 송상 (Kaesong merchant) bookkeeper with a
+// Renders the 20x20 pixel character of the 세무회계 AI 에이전트, 개성 치부 장인: a 송상 (Kaesong merchant) bookkeeper with a
 // gat, an indigo 두루마기, an abacus (주판) and a ledger (치부책). Never inside reports or files for the 세무사.
 // 16 moods: the first 4 (greet, collect, check, done) plus 12 situations for the CONNECT AI HQ office view (salute, good,
 // abacus, think, idea, surprised, panic, please, brush, excited, sleepy, bow), 4 frames each: animated GIF + PNG squares,
@@ -211,7 +211,7 @@ const SCENES = {
 
 export const CHARACTERS = {
   songsang: {
-    id: 'accountant_songsang', name: '개성 치부 장인 (AI 세무회계 에이전트)', tag: '개성 치부 장인',
+    id: 'accountant_songsang', name: '개성 치부 장인 (세무회계 AI 에이전트)', tag: '개성 치부 장인',
     body: A_BODY, blink: A_BLINK,
     pal: {...BASE, D: '#1f2a4d', M: '#2f3f73', L: '#4b5f9e', H: '#e6ecff'},
     props: {
