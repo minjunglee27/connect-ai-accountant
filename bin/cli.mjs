@@ -277,7 +277,7 @@ async function main() {
         for (const n of h.never) log(`  ${'안 함'}   ${n}`);
         log(`  ${'멈춤'}   ${h.stopAgain}`);
         log(dimmed(`  촬영    ${h.camera}`));
-        log(dimmed('  agents  CONNECT AI Browser (agent "accountant", a new space): at step 2 call task.handOff() and end the round; after "됐어요", takeOverTaskSpace(<that space>) and go on.' + (h.site.agentsOff ? ' This site is on its deny list: use Ego Lite or Chrome.' : '')));
+        log(dimmed('  agents  ELDO (agent "accountant", a new space): at step 2 call task.handOff() and end the round; after "됐어요", takeOverTaskSpace(<that space>) and go on.' + (h.site.agentsOff ? ' This site is on its deny list: use Ego Lite or Chrome.' : '')));
         log(dimmed('          Ego Lite: at step 2 call task.handOff() and end the round; after "됐어요", resume the same space (task.userPage()).'));
       }
       if (!pos[1]) log(dimmed(`\n  다른 사이트도 순서는 같아요: ${Object.keys(SITES).slice(1).map((k) => 'handoff ' + k).join(' · ')}`));

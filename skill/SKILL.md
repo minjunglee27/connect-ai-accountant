@@ -50,11 +50,11 @@ The animated pixel set in `assets/songsang/` (with `songsang.json` in CONNECT AI
 
 `ACCT handoff <hometax|gmail|naver|card|bank>` prints the same five steps for each site. Do exactly this:
 
-1. **Open** the site in the user's browser: CONNECT AI Browser (`cab`, as the agent `accountant`: `CAB_AGENT=accountant cab nodejs`, in a new space named for the job, such as 회계 직원 네이버 메일 10월), Ego Lite via the `ego-browser` skill, or the user's Chrome. 홈택스 and bank sites are on CONNECT AI Browser's deny list, so agents never open them there: use Ego Lite or Chrome for those, or ask the user to open it themselves and download the files. Stop at the login screen. Do not click any login method.
+1. **Open** the site in the user's browser: ELDO (https://eldobrowser.com, `CAB_AGENT=accountant eldo nodejs` or `cab nodejs`, in a new gold-framed space named for the job, such as 회계 직원 홈택스 10월), Ego Lite via the `ego-browser` skill, or the user's Chrome. Stop at the login screen. Do not click any login method.
 2. **Stop and say** (this exact sentence, with the site name): "홈택스 로그인 화면 열어 뒀어요. 로그인은 직접 해 주세요. 다 되면 '됐어요' 라고 말해 주시면 이어서 할게요."
-   In CONNECT AI Browser or Ego Lite: call `await task.handOff()` and end the round. Do not wait in a loop, do not take a screenshot while they type.
+   In ELDO or Ego Lite: call `await task.handOff()` and end the round. Do not wait in a loop, do not take a screenshot while they type.
 3. **The user logs in** (인증서, 간편인증, 아이디, 2단계 인증). For 홈택스 with two businesses: one login per business; ask which business they are in now.
-4. **Only after the user says 됐어요** (or the same in other words; with two businesses, ask which one if they did not say), continue. In CONNECT AI Browser take the same space back (`takeOverTaskSpace(<its id>)`; the user may also press Done in the gold banner). In Ego Lite resume the same space (`takeOverTaskSpace`, then `task.userPage()`; adopt it if it is unmanaged). Never take over a space you did not make.
+4. **Only after the user says 됐어요** (or the same in other words; with two businesses, ask which one if they did not say), continue. In ELDO take the same space back (`takeOverTaskSpace(<its id>)`; the user may also press Done in the gold banner). In Ego Lite resume the same space (`takeOverTaskSpace`, then `task.userPage()`; adopt it if it is unmanaged). Never take over a space you did not make.
 5. **Check you are logged in by looking** (a 로그아웃 button, the user's menu). Then read and download only: the lists from `ACCT hometax`, or the searches from `ACCT mail-queries <period>`. Put files in `inbox/<business id>/`.
 
 When the downloads are done, list the files you saved and say "로그아웃은 직접 해 주세요".

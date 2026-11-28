@@ -311,10 +311,10 @@ test('handoff: the agent opens and stops at the login, the user logs in, it goes
     assert.ok(h.never.some((n) => /비밀번호/.test(n) && /입력하지도 않아요/.test(n)), k);
   }
   assert.match(NEVER_TOUCH, /OTP/);
-  // 홈택스 and banks are on CONNECT AI Browser's deny list: the kit never sends an agent there in cab
-  assert.match(handoffSteps('hometax').steps[0].text, /Ego Lite 또는 Chrome\. CONNECT AI Browser는 이 사이트를 에이전트에게 안 열어 줘요/);
-  assert.match(handoffSteps('bank').steps[0].text, /안 열어 줘요/);
-  assert.match(handoffSteps('gmail').steps[0].text, /CONNECT AI Browser, Ego Lite 또는 Chrome/);
+  // ELDO allows 홈택스, banks, cards, and mail with mandatory human login hand-off (zero password typing)
+  assert.match(handoffSteps('hometax').steps[0].text, /ELDO, Ego Lite 또는 Chrome/);
+  assert.match(handoffSteps('bank').steps[0].text, /ELDO, Ego Lite 또는 Chrome/);
+  assert.match(handoffSteps('gmail').steps[0].text, /ELDO, Ego Lite 또는 Chrome/);
   const r = cli('handoff', 'hometax');
   assert.equal(r.status, 0);
   for (const w of ['로그인 화면까지만', '멈춤', '됐어요', '신고서 제출, 납부', '녹화를 멈추거나', 'task.handOff()']) assert.ok(r.stdout.includes(w), w);
